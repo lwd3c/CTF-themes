@@ -1,0 +1,587 @@
+<!-- Modal HTML -->
+<div class="modal-dialog" role="document">
+	<div class="modal-content">
+
+		<div id="gif-overlay" style="display:none;">
+			<img id="gif-image">
+		</div>
+
+
+		<div class="modal-body">
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+
+			<ul class="nav nav-tabs">
+				<li class="nav-item">
+					<a class="nav-link active" href="#challenge" data-bs-toggle="tab">Challenge</a>
+				</li>
+				{% block solves %}
+				<li class="nav-item">
+					<a class="nav-link challenge-solves" href="#solves" data-bs-toggle="tab">
+						{% if solves != None %}
+						{{ solves }} {% if solves > 1 %}Solves{% else %}Solve{% endif %}
+						{% endif %}
+					</a>
+				</li>
+				{% endblock %}
+			</ul>
+
+			<div role="tabpanel">
+				<div class="tab-content">
+					<div role="tabpanel" class="tab-pane fade show active" id="challenge">
+						<div class="challenge-container">
+							<h2 class='challenge-name text-center pt-3'>{{ challenge.name }}</h2>
+							<h3 class="challenge-value text-center">{{ challenge.value }}</h3>
+
+							<div class="challenge-tags text-center">
+								{% block tags %}
+								{% for tag in tags %}
+								<span class='badge badge-info challenge-tag'>{{ tag }}</span>
+								{% endfor %}
+								{% endblock %}
+							</div>
+
+							<span
+								class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</span>
+
+							{% if challenge.connection_info %}
+							<div class="row challenge-files pb-1">
+								<div class="col-md-12">
+									<strong class="conn-title">Connect info:</strong>
+								</div>
+							</div>
+
+							<div class="row challenge-files text-center pb-3">
+								<div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
+									{% set conn = challenge.connection_info %}
+									{% if conn.startswith("http") %}
+									<a class="btn btn-file mb-1 d-inline-block px-2 w-200 text-truncate"
+										href="{{ conn }}" target="_blank">
+										<i class="fas fa-plug"></i>
+										<small>{{ conn }}</small>
+									</a>
+									{% else %}
+									<div class="btn btn-file mb-1 d-inline-block px-2 w-200 text-truncate conn-copy"
+										data-conn="{{ conn }}">
+										<i class="fas fa-plug"></i>
+										<small>{{ conn }}</small>
+									</div>
+									{% endif %}
+								</div>
+							</div>
+							{% endif %}
+
+
+							<div class="challenge-hints hint-row row">
+								{% for hint in hints %}
+								<div class='col-md-12 hint-button-wrapper text-center mb-3'>
+									<a class="btn btn-hint btn-block load-hint" href="javascript:;"
+										data-hint-id="{{ hint.id }}">
+										{% if hint.content %}
+										<small>View Hint</small>
+										{% else %}
+										{% if hint.cost %}
+										<small>Unlock Hint for {{ hint.cost }} points</small>
+										{% else %}
+										<small>View Hint</small>
+										{% endif %}
+										{% endif %}
+									</a>
+								</div>
+								{% endfor %}
+							</div>
+
+							{% if files %}
+							<div class="row challenge-files pb-1">
+								<div class="col-md-12">
+									<strong class="section-title">Attachments:</stro>
+								</div>
+							</div>
+
+							<div class="row challenge-files text-center pb-3">
+								{% for file in files %}
+								<div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
+									<a class="btn btn-file mb-1 d-inline-block px-2 w-100 text-truncate"
+										href="{{ file }}">
+										<i class="fas fa-download"></i>
+										<small>
+											{% set segments = file.split('/') %}
+											{% set file = segments | last %}
+											{% set token = file.split('?') | last %}
+											{% if token %}
+											{{ file | replace("?" + token, "") }}
+											{% else %}
+											{{ file }}
+											{% endif %}
+										</small>
+									</a>
+								</div>
+								{% endfor %}
+							</div>
+							{% endif %}
+
+
+							{% if max_attempts > 0 %}
+							<div class="row text-center">
+								<div class="col-md-12">
+									<p>{{ attempts }}/{{ max_attempts }} attempt{{ max_attempts|pluralize }}</p>
+								</div>
+							</div>
+							{% endif %}
+
+							<div class="row submit-row">
+								<input id="challenge-id" class="challenge-id" type="hidden" value="{{ challenge.id }}">
+								<input id="challenge-input" class="challenge-input" type="text" name="answer"
+									placeholder="Type your flag here...">
+								<button id="challenge-submit" class="challenge-submit" type="button">Submit</button>
+							</div>
+
+							<div class="row notification-row">
+								<div class="col-md-12">
+									<div id="result-notification" class="alert w-100" role="alert">
+										<strong id="result-message"></strong>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div role="tabpanel" class="tab-pane fade" id="solves">
+						<div class="row">
+							<div class="col-md-12">
+								<table class="table table-striped text-center">
+									<thead>
+										<tr>
+											<td><b>Name</b>
+											</td>
+											<td><b>Date</b>
+											</td>
+										</tr>
+									</thead>
+									<tbody id="challenge-solves-names">
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.challenge-container {
+			border: 2px solid #c7e1ee;
+			padding: 20px;
+			margin-bottom: 20px;
+			background: linear-gradient(160deg, #d9e1e6, #cde3f5, #eaf3fc, #d0e1ec);
+			box-shadow: 0 4px 20px rgba(0, 176, 255, 0.3);
+			position: relative;
+		}
+
+		.challenge-container .close-challenge:hover {
+			transform: scale(1.2);
+			color: #ff5252;
+		}
+
+		.modal-dialog {
+			max-width: 700px;
+			margin: 1.5rem auto;
+		}
+
+		.modal-content {
+			position: relative;
+			background: linear-gradient(160deg, #d9e1e6, #cde3f5, #eaf3fc, #d0e1ec);
+			padding: 20px;
+			font-family: 'Fira Code', monospace;
+			overflow: visible;
+			z-index: 1;
+			border-radius: 20px;
+		}
+
+		.modal-content::before {
+			content: '';
+			position: absolute;
+			top: -4px;
+			left: -4px;
+			right: -4px;
+			bottom: -4px;
+			padding: 4px;
+			background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #00ffff, #0000ff, #8b00ff, #ff00ff, #ff0000);
+			background-size: 200% 200%;
+			z-index: -2;
+			animation: borderMove 6s linear infinite;
+			mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask-composite: xor;
+			mask-composite: exclude;
+			pointer-events: none;
+		}
+
+		/* Glow viền neon */
+		.modal-content::after {
+			content: '';
+			position: absolute;
+			top: -4px;
+			left: -4px;
+			right: -4px;
+			bottom: -4px;
+			z-index: -1;
+			pointer-events: none;
+			box-shadow: 0 0 15px #ff00ff, 0 0 25px #00ffff, 0 0 35px #00ff00;
+			animation: neonGlow 1.5s ease-in-out infinite alternate;
+		}
+
+		@keyframes borderMove {
+			0% {
+				background-position: 0% 50%;
+			}
+
+			100% {
+				background-position: 200% 50%;
+			}
+		}
+
+		@keyframes neonGlow {
+			0% {
+				opacity: 0.4;
+			}
+
+			50% {
+				opacity: 0.8;
+			}
+
+			100% {
+				opacity: 0.4;
+			}
+		}
+
+		body.modal-open {
+			padding-right: 0 !important;
+		}
+
+		.close span {
+			color: #0077c2;
+			font-size: 1.5rem;
+			transition: 0.3s;
+			position: relative;
+			z-index: 2;
+		}
+
+		.close:hover span {
+			color: #00b0ff;
+			transform: scale(1.3);
+		}
+
+		/* Tab style */
+		.nav-tabs {
+			border-bottom: none;
+			margin-bottom: 15px;
+		}
+
+		.nav-tabs .nav-link.active {
+			color: #fff;
+			background: linear-gradient(90deg, #4fc3f7, #81d4fa);
+			box-shadow: 0 0 12px #81d4fa;
+		}
+
+		/* Form challenge */
+		.submit-row {
+			display: flex;
+			gap: 10px;
+			align-items: center;
+			padding: 12px;
+			border-radius: 20px;
+		}
+
+		.challenge-input {
+			flex: 1;
+			padding: 12px;
+			border: 1px solid #0288d1;
+			height: 48px;
+		}
+
+		.challenge-submit {
+			padding: 12px 30px;
+			background: linear-gradient(45deg, #0288d1, #00b0ff);
+			color: #fff;
+			font-weight: 600;
+			cursor: pointer;
+			font-family: 'Fira Code', monospace;
+			box-shadow: 0 4px 15px rgba(0, 176, 255, 0.5);
+			transition: all 0.3s ease;
+			height: 48px;
+		}
+
+		.challenge-submit:hover {
+			background: linear-gradient(45deg, #00b0ff, #81d4fa);
+			box-shadow: 0 6px 20px rgba(0, 176, 255, 0.7);
+			transform: translateY(-2px);
+		}
+
+		.challenge-submit:active {
+			transform: translateY(0);
+			box-shadow: 0 4px 12px rgba(0, 176, 255, 0.5);
+		}
+
+		#result-notification {
+			display: none;
+			border-radius: 15px;
+			padding: 10px;
+			font-family: 'Fira Code', monospace;
+			font-weight: bold;
+			text-align: center;
+		}
+
+		#result-notification.success {
+			background: #008000;
+			color: #fff;
+			box-shadow: 0 0 25px #00ff00;
+		}
+
+		#result-notification.error {
+			background: #b30000;
+			color: #fff;
+			box-shadow: 0 0 25px #ff0000;
+		}
+
+		.challenge-files .file-button-wrapper .btn-file {
+			border: 2px solid #0288d1;
+			border-radius: 12px;
+			padding: 8px 12px;
+			transition: border 0.3s;
+		}
+
+		.challenge-files .file-button-wrapper .btn-file:hover {
+			border-color: #00b0ff;
+		}
+
+		#gif-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100vw;
+			height: 100vh;
+			background: rgba(0, 0, 0, 0.6);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 9999;
+		}
+
+		#gif-overlay img {
+			max-width: 60%;
+			max-height: 60%;
+			border-radius: 10px;
+			animation: popIn 0.4s ease;
+		}
+
+		@keyframes popIn {
+			from {
+				transform: scale(0.7);
+				opacity: 0;
+			}
+
+			to {
+				transform: scale(1);
+				opacity: 1;
+			}
+		}
+
+		.conn-copy {
+			cursor: pointer;
+		}
+
+		.conn-copy.copied {
+			border-color: #00c853;
+			box-shadow: 0 0 12px #00e676;
+		}
+
+		.conn-copy.copied i {
+			color: #00c853;
+		}
+
+		.tab-pane {
+			display: none;
+			/* ẩn mặc định */
+		}
+
+		.tab-pane.show.active {
+			display: block;
+			/* hiện khi active */
+		}
+	</style>
+
+	<script>
+		(function () {
+			// console.log("🔥 CTF GIF SCRIPT LOADED");
+
+			/* =======================
+			   GLOBAL SAFE STATE
+			======================= */
+			if (!window.__CTFGif) {
+				window.__CTFGif = {
+					timer: null
+				};
+				// console.log("✅ Init CTF gif global state");
+			}
+
+			/* =======================
+			   GIF POOLS
+			   ======================= */
+			const GIF_POOL = {
+				correct: [
+					"https://media.giphy.com/media/26tknCqiJrBQG6bxC/giphy.gif"
+				],
+				already: [
+					"https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaDIyNXFtaG8wemhlYTc5NG1oeWpuYnJ6cTFzdmE1dzh6MmJ6N3g5OSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/5z0cCCGooBQUtejM4v/giphy.gif"
+				],
+				wrong: [
+					"https://media.giphy.com/media/xVIkfXYGTJeZKilg3p/giphy.gif"
+				]
+			};
+
+			/* =======================
+			   PICK RANDOM GIF
+			======================= */
+			function pickRandomGif(type) {
+				const list = GIF_POOL[type] || GIF_POOL.wrong;
+				return list[Math.floor(Math.random() * list.length)];
+			}
+
+
+			/* =======================
+			   GIF HANDLER (SAFE)
+			======================= */
+			function showGif(type) {
+				// console.log("[GIF] showGif =", type);
+
+				/* FIX aria-hidden warning */
+				if (document.activeElement) {
+					document.activeElement.blur();
+				}
+
+				const overlay = document.getElementById("gif-overlay");
+				const img = document.getElementById("gif-image");
+
+				if (!overlay || !img) {
+					console.error("❌ gif-overlay or gif-image missing");
+					return;
+				}
+
+				/* CLEAR PREVIOUS */
+				if (window.__CTFGif.timer) {
+					clearTimeout(window.__CTFGif.timer);
+					window.__CTFGif.timer = null;
+				}
+
+				overlay.style.display = "none";
+				img.src = "";
+
+				/* SET GIF */
+				img.src = pickRandomGif(type);
+
+				/* FORCE RELOAD GIF */
+				void img.offsetHeight;
+
+				overlay.style.display = "flex";
+
+				window.__CTFGif.timer = setTimeout(() => {
+					overlay.style.display = "none";
+				}, 3500);
+			}
+
+			/* =======================
+			   OBSERVE RESULT MESSAGE
+			======================= */
+			function attachObserver(modal) {
+				const result = modal.querySelector("#result-message");
+				if (!result) return;
+
+				if (result.dataset.observing) return;
+				result.dataset.observing = "true";
+
+				// console.log("✅ Observer attached");
+
+				const observer = new MutationObserver(() => {
+					const text = result.innerText.trim();
+					if (!text) return;
+
+					// console.log("🔥 RESULT =", text);
+
+					if (text === "Correct") showGif("correct");
+					else if (text.includes("already solved")) showGif("already");
+					else if (text.includes("Incorrect")) showGif("wrong");
+				});
+
+				observer.observe(result, { childList: true, subtree: true });
+			}
+
+			/* =======================
+			   MODAL DETECTOR (ROBUST)
+			======================= */
+			function scanModal() {
+				const modal = document.querySelector(".modal.show");
+				if (!modal) return;
+
+				attachObserver(modal);
+			}
+
+			/* =======================
+			   EVENTS
+			======================= */
+			document.addEventListener("click", scanModal);
+			document.addEventListener("shown.bs.modal", scanModal);
+
+			document.addEventListener("hidden.bs.modal", () => {
+				const overlay = document.getElementById("gif-overlay");
+				if (overlay) overlay.style.display = "none";
+
+				if (window.__CTFGif.timer) {
+					clearTimeout(window.__CTFGif.timer);
+					window.__CTFGif.timer = null;
+				}
+			});
+		})();
+
+		document.addEventListener("click", function (e) {
+			const btn = e.target.closest(".conn-copy");
+			if (!btn) return;
+
+			const text = btn.dataset.conn;
+			if (!text) return;
+
+			navigator.clipboard.writeText(text).then(() => {
+				btn.classList.add("copied");
+
+				// đổi text tạm thời
+				const small = btn.querySelector("small");
+				const oldText = small.innerText;
+				small.innerText = "Copied!";
+
+				setTimeout(() => {
+					btn.classList.remove("copied");
+					small.innerText = oldText;
+				}, 300);
+			});
+		});
+
+		document.querySelectorAll('.nav-tabs .nav-link').forEach(link => {
+			link.addEventListener('click', e => {
+				e.preventDefault();
+				const targetId = link.getAttribute('href').replace('#', '');
+				const targetTab = document.getElementById(targetId);
+				if (!targetTab) return;
+
+				// tắt tất cả tab
+				document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('show', 'active'));
+				document.querySelectorAll('.nav-tabs .nav-link').forEach(l => l.classList.remove('active'));
+
+				// bật tab hiện tại
+				targetTab.classList.add('show', 'active');
+				link.classList.add('active');
+			});
+		});
+
+	</script>

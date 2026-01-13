@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. HEADER SECTION === */
+	.home-header {
+		text-align: center;
+		margin-bottom: 50px;
+		margin-top: 30px;
+		animation: fadeInDown 1s ease-out;
+	}
+
+	.hud-logo {
+		max-width: 700px;
+		margin-bottom: 20px;
+		filter: drop-shadow(0 0 20px var(--ice-cyan));
+	}
+
+	.hud-title {
+		font-family: 'Orbitron', sans-serif;
+		font-size: 4rem;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 5px;
+		text-shadow: 0 0 20px var(--ice-cyan), 0 0 40px var(--ice-blue);
+		margin: 0;
+		line-height: 1.1;
+	}
+
+	.hud-year {
+		color: var(--ice-cyan);
+	}
+
+	/* Status Badge */
+	.system-status {
+		display: inline-block;
+		background: rgba(255, 255, 255, 0.9);
+		padding: 8px 30px;
+		border: 2px solid var(--ice-blue);
+		border-radius: 50px;
+		font-family: 'JetBrains Mono';
+		font-weight: 800;
+		color: var(--ice-dark);
+		margin-top: 20px;
+		box-shadow: 0 0 20px rgba(0, 234, 255, 0.4);
+		text-transform: uppercase;
+	}
+
+	.status-dot {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		margin-right: 10px;
+		box-shadow: 0 0 5px currentColor;
+	}
+
+	/* === 2. HUD PANELS (GLASS STYLE) === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		height: 100%;
+		/* Equal height columns */
+		transition: transform 0.3s ease;
+	}
+
+	.tactical-board-container:hover {
+		transform: translateY(-5px);
+	}
+
+	/* HUD Corners (Fix lỗi cũ) */
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* Label trên nóc Panel */
+	.panel-label {
+		position: absolute;
+		top: -12px;
+		left: 50%;
+		transform: translateX(-50%);
+		background: #fff;
+		border: 2px solid var(--ice-blue);
+		padding: 2px 20px;
+		border-radius: 20px;
+		font-family: 'Orbitron';
+		font-size: 0.8rem;
+		font-weight: 800;
+		color: var(--ice-dark);
+		z-index: 21;
+	}
+
+	/* === 3. COUNTDOWN TIMER === */
+	.countdown-display {
+		font-family: 'Orbitron', sans-serif;
+		font-size: 4.5rem;
+		font-weight: 700;
+		color: var(--ice-dark);
+		text-align: center;
+		text-shadow: 2px 2px 0px #fff;
+		margin: 20px 0;
+		letter-spacing: 2px;
+	}
+
+	.timer-grid {
+		display: flex;
+		justify-content: space-around;
+		font-family: 'JetBrains Mono';
+		font-weight: 800;
+		color: var(--ice-blue);
+		font-size: 0.9rem;
+		max-width: 80%;
+		margin: 0 auto;
+	}
+
+	/* === 4. CONTENT STYLING === */
+	.panel-header {
+		font-family: 'Orbitron';
+		font-weight: 800;
+		font-size: 1.4rem;
+		color: var(--ice-dark);
+		border-bottom: 2px solid var(--ice-cyan);
+		padding-bottom: 15px;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+	}
+
+	.panel-header i {
+		color: var(--ice-blue);
+		margin-right: 10px;
+	}
+
+	/* Rules List */
+	.console-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.console-list li {
+		margin-bottom: 15px;
+		padding-left: 15px;
+		border-left: 3px solid transparent;
+		font-family: 'JetBrains Mono';
+		font-size: 0.95rem;
+		line-height: 1.5;
+		color: var(--ice-dark);
+	}
+
+	.console-list li:hover {
+		border-left-color: var(--ice-cyan);
+		background: rgba(255, 255, 255, 0.4);
+	}
+
+	.cmd-icon {
+		color: var(--ice-blue);
+		margin-right: 8px;
+		font-weight: bold;
+	}
+
+	.rule-title {
+		color: #004e66;
+		font-weight: 800;
+	}
+
+	code {
+		background: rgba(255, 255, 255, 0.7);
+		color: #b45309;
+		padding: 2px 6px;
+		border-radius: 4px;
+		border: 1px solid rgba(0, 0, 0, 0.1);
+	}
+
+	/* Buttons */
+	.btn-connect {
+		display: block;
+		width: 100%;
+		padding: 15px;
+		margin-bottom: 15px;
+		text-align: center;
+		text-decoration: none;
+		font-family: 'Orbitron';
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+		border-radius: 6px;
+		transition: all 0.2s;
+		position: relative;
+	}
+
+	.btn-login {
+		background: var(--ice-blue);
+		color: #fff;
+		border: 1px solid var(--ice-cyan);
+		box-shadow: 0 4px 0 rgba(0, 40, 56, 0.3);
+	}
+
+	.btn-login:hover {
+		background: var(--ice-cyan);
+		color: #002838;
+		transform: translateY(-2px);
+		box-shadow: 0 0 20px var(--ice-cyan);
+	}
+
+	.btn-discord {
+		background: #5865F2;
+		color: #fff;
+		border: 1px solid #4752C4;
+		box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+	}
+
+	.btn-discord:hover {
+		background: #4752C4;
+		color: #fff;
+		transform: translateY(-2px);
+		box-shadow: 0 0 15px #5865F2;
+	}
+
+	/* Social Icons */
+	.social-icons {
+		display: flex;
+		justify-content: center;
+		gap: 20px;
+		margin-top: 30px;
+	}
+
+	.social-icon {
+		width: 45px;
+		height: 45px;
+		background: rgba(255, 255, 255, 0.7);
+		border: 2px solid var(--ice-blue);
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--ice-dark);
+		font-size: 1.2rem;
+		transition: all 0.3s;
+		text-decoration: none;
+	}
+
+	.social-icon:hover {
+		background: var(--ice-cyan);
+		color: #002838;
+		transform: translateY(-3px);
+		box-shadow: 0 0 15px var(--ice-cyan);
+		border-color: #fff;
+	}
+
+	/* Responsive */
+	@media (max-width: 768px) {
+		.hud-title {
+			font-size: 2.5rem;
+		}
+
+		.countdown-display {
+			font-size: 2.5rem;
+		}
+
+		.timer-grid {
+			font-size: 0.7rem;
+		}
+	}
+
+	@keyframes fadeInDown {
+		from {
+			opacity: 0;
+			transform: translateY(-20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.fade-in-up {
+		animation: fadeInUp 1s ease-out forwards;
+		opacity: 0;
+	}
+
+	.delay-1 {
+		animation-delay: 0.2s;
+	}
+
+	.delay-2 {
+		animation-delay: 0.4s;
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container position-relative" style="z-index: 2;">
+
+	<div class="row justify-content-center mt-4 mb-5">
+		<div class="col-12 text-center home-header">
+			<img src="/themes/CTFd-xmas-theme/static/img/logo.png" alt="MSEC Logo" class="hud-logo">
+
+			<h1 class="hud-title">MTA CTF <span class="hud-year">2026</span></h1>
+
+			<div class="system-status">
+				<span class="status-dot blink"></span>
+				TRẠNG THÁI: <span id="sys-status-text">ĐANG TẢI...</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="row justify-content-center mb-5 fade-in-up">
+		<div class="col-12 col-xl-10">
+			<div class="tactical-board-container text-center">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				<div class="panel-label">>> THỜI GIAN ĐẾM NGƯỢC</div>
+
+				<div class="countdown-display" id="countdown-display">00:00:00:00</div>
+				<div class="timer-grid">
+					<span>NGÀY</span><span>GIỜ</span><span>PHÚT</span><span>GIÂY</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row g-4 justify-content-center">
+		<div class="col-md-6 col-xl-6 fade-in-up delay-1">
+			<div class="tactical-board-container">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				<div class="panel-header">
+					<i class="fas fa-gavel"></i> NỘI QUY
+				</div>
+
+				<ul class="console-list">
+					<li>
+						<span class="cmd-icon">></span> <strong class="rule-title">1. Không phá hệ thống:</strong>
+						Nghiêm cấm tấn công nền tảng CTF (scoreboard, server...). Chỉ tập trung vào challenge.
+					</li>
+					<li>
+						<span class="cmd-icon">></span> <strong class="rule-title">2. Hợp tác giới hạn:</strong>
+						Trao đổi kiến thức OK, nhưng <b class="text-danger">không</b> chia sẻ flag.
+					</li>
+					<li>
+						<span class="cmd-icon">></span> <strong class="rule-title">3. Định dạng flag:</strong>
+						Flag có dạng <code>MSEC{...}</code>, trừ khi đề bài ghi khác.
+					</li>
+					<li>
+						<span class="cmd-icon">></span> <strong class="rule-title">4. Tool văn minh:</strong>
+						Không spam scan/brute-force quá đà gây lag server.
+					</li>
+					<li>
+						<span class="cmd-icon">></span> <strong class="rule-title">5. Báo lỗi ngay:</strong>
+						Phát hiện bug → nhắn ngay cho BTC qua Discord.
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="col-md-6 col-xl-4 fade-in-up delay-2">
+			<div class="tactical-board-container">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				<div class="panel-header">
+					<i class="fas fa-link"></i> KẾT NỐI
+				</div>
+
+				<div class="d-flex flex-column gap-3">
+					<p class="small mb-3" style="font-family: 'JetBrains Mono'; color: #004e66; font-weight: bold;">Truy
+						cập hệ thống:</p>
+
+					{% if authed() %}
+					<a href="{{ url_for('challenges.listing') }}" class="btn-connect btn-login">
+						<i class="fas fa-rocket me-2"></i> VÀO THI ĐẤU
+					</a>
+					{% else %}
+					<a href="{{ url_for('auth.login') }}" class="btn-connect btn-login">
+						<i class="fas fa-sign-in-alt me-2"></i> ĐĂNG NHẬP / ĐĂNG KÝ
+					</a>
+					{% endif %}
+
+					<a href="https://discord.gg/FFJjYN8e" target="_blank" class="btn-connect btn-discord">
+						<i class="fab fa-discord me-2"></i> THAM GIA DISCORD
+					</a>
+
+					<div style="height: 1px; background: rgba(0,150,199,0.3); margin: 20px 0;"></div>
+
+					<div class="social-icons">
+						<a href="https://mtasecurity.github.io/MSEC" class="social-icon" title="Website"><i
+								class="fas fa-globe"></i></a>
+						<a href="https://web.facebook.com/msec.club" class="social-icon" title="Facebook"><i
+								class="fab fa-facebook-f"></i></a>
+						<a href="https://github.com/MtaSecurity/MSEC" class="social-icon" title="Github"><i
+								class="fab fa-github"></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	// CẤU HÌNH THỜI GIAN (Thay đổi tại đây)
+	const startTime = new Date("2026-01-17T08:00:00+07:00").getTime();
+	const endTime = new Date("2026-01-18T21:00:00+07:00").getTime();
+
+	const timerEl = document.getElementById("countdown-display");
+	const statusEl = document.getElementById("sys-status-text");
+	const statusDot = document.querySelector(".status-dot");
+
+	function updateHUD() {
+		const now = new Date().getTime();
+		let diff;
+
+		// Logic trạng thái
+		if (now < startTime) {
+			statusEl.innerText = "CHỜ BẮT ĐẦU";
+			statusEl.style.color = "#d97706"; // Cam
+			statusDot.style.backgroundColor = "#d97706";
+			statusDot.style.boxShadow = "0 0 10px #d97706";
+			diff = startTime - now;
+		} else if (now >= startTime && now < endTime) {
+			statusEl.innerText = "ĐANG DIỄN RA";
+			statusEl.style.color = "#00eaff"; // Xanh Neon
+			statusDot.style.backgroundColor = "#00eaff";
+			statusDot.style.boxShadow = "0 0 10px #00eaff";
+			diff = endTime - now;
+		} else {
+			statusEl.innerText = "ĐÃ KẾT THÚC";
+			statusEl.style.color = "#dc2626"; // Đỏ
+			statusDot.style.backgroundColor = "#dc2626";
+			statusDot.style.boxShadow = "0 0 10px #dc2626";
+			timerEl.innerText = "00:00:00:00";
+			return;
+		}
+
+		// Tính toán thời gian
+		const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+		const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+		const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+		const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+		const pad = (n) => n.toString().padStart(2, '0');
+		timerEl.innerText = `${ pad(d) }:${ pad(h) }:${ pad(m) }:${ pad(s) }`;
+	}
+
+	setInterval(updateHUD, 1000);
+	updateHUD();
+</script>
+{% endblock %}

@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. JUMBOTRON === */
+	.jumbotron {
+		background: transparent !important;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.jumbotron h1 {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 4px;
+		text-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 2. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-bottom: 50px;
+	}
+
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 3. NAVIGATION TABS (SIDEBAR) === */
+	.nav-pills .nav-link {
+		background: rgba(255, 255, 255, 0.5);
+		border: 1px solid var(--ice-blue);
+		color: var(--ice-dark);
+		font-family: 'Orbitron', sans-serif;
+		font-weight: bold;
+		margin-bottom: 10px;
+		border-radius: 4px;
+		transition: all 0.3s;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.nav-pills .nav-link:hover {
+		background: #fff;
+		box-shadow: 0 0 15px var(--ice-cyan);
+		color: var(--ice-blue);
+		transform: translateX(5px);
+	}
+
+	.nav-pills .nav-link.active {
+		background: var(--ice-cyan) !important;
+		color: var(--ice-dark) !important;
+		box-shadow: 0 0 20px var(--ice-cyan);
+		border-color: #fff;
+	}
+
+	/* === 4. FORM STYLING === */
+	.form-group b {
+		font-family: 'Orbitron', sans-serif;
+		font-size: 0.9rem;
+		color: var(--ice-dark);
+		display: block;
+		margin-bottom: 5px;
+	}
+
+	.form-control,
+	.custom-select {
+		background: rgba(255, 255, 255, 0.7) !important;
+		border: 2px solid var(--ice-blue) !important;
+		color: var(--ice-dark) !important;
+		font-family: 'JetBrains Mono', monospace;
+		font-weight: 700;
+		border-radius: 4px;
+	}
+
+	.form-control:focus,
+	.custom-select:focus {
+		background: #fff !important;
+		border-color: var(--ice-cyan) !important;
+		box-shadow: 0 0 15px var(--ice-cyan) !important;
+	}
+
+	/* Custom Arrow for Select */
+	select.form-control,
+	.custom-select {
+		cursor: pointer;
+		appearance: none;
+		-webkit-appearance: none;
+		-moz-appearance: none;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23002838' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e") !important;
+		background-repeat: no-repeat !important;
+		background-position: right 1rem center !important;
+		background-size: 16px 12px !important;
+		padding-right: 2.5rem !important;
+	}
+
+	/* Buttons */
+	.btn-primary {
+		background-color: var(--ice-blue) !important;
+		border: 1px solid var(--ice-cyan) !important;
+		color: #fff !important;
+		font-family: 'Orbitron';
+		font-weight: bold;
+		box-shadow: 0 4px 0 rgba(0, 40, 56, 0.3);
+		transition: all 0.2s;
+	}
+
+	.btn-primary:hover {
+		background-color: var(--ice-cyan) !important;
+		color: #002838 !important;
+		transform: translateY(-2px);
+		box-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 5. TOKENS TABLE === */
+	.table {
+		color: var(--ice-dark);
+		border-collapse: separate;
+		border-spacing: 0 8px;
+	}
+
+	.table thead td {
+		font-family: 'Orbitron';
+		font-weight: 800;
+		color: #fff;
+		text-transform: uppercase;
+		border: none;
+		border-bottom: 2px solid var(--ice-cyan);
+		padding: 15px;
+		text-shadow: 0 0 5px var(--ice-blue);
+	}
+
+	.table tbody tr {
+		background-color: var(--ice-solid);
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+		transition: all 0.3s ease;
+		border-radius: 6px;
+	}
+
+	.table tbody tr:hover {
+		transform: scale(1.01);
+		background-color: #fff !important;
+		z-index: 10;
+	}
+
+	.table td {
+		border: none;
+		padding: 15px;
+		vertical-align: middle;
+		font-family: 'JetBrains Mono';
+		font-weight: 600;
+	}
+
+	.delete-token {
+		cursor: pointer;
+		color: #ef4444;
+		transition: 0.2s;
+	}
+
+	.delete-token:hover {
+		color: #dc2626;
+		transform: scale(1.2);
+	}
+
+	hr {
+		border-top: 1px solid var(--ice-cyan);
+		opacity: 0.5;
+		margin: 30px 0;
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>// SETTINGS //</h1>
+	</div>
+</div>
+
+<div class="container">
+
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<div class="row">
+			<div class="col-md-3 mb-4">
+				<div class="nav flex-column nav-pills" role="tablist">
+					<a class="nav-link active" id="settings-profile-tab" data-toggle="pill" href="#profile" role="tab">
+						<i class="fas fa-user-cog mr-2"></i> Profile
+					</a>
+					<a class="nav-link" id="settings-tokens-tab" data-toggle="pill" href="#tokens" role="tab">
+						<i class="fas fa-key mr-2"></i> Access Tokens
+					</a>
+				</div>
+			</div>
+
+			<div class="col-md-9">
+				<div class="tab-content" id="v-pills-tabContent">
+
+					<div class="tab-pane fade show active" id="profile" role="tabpanel">
+						{% include "components/errors.html" %}
+
+						{% with form = Forms.self.SettingsForm(country=country) %}
+						{% from "macros/forms.html" import render_extra_fields %}
+						<form id="user-profile-form" method="post" accept-charset="utf-8" autocomplete="off" role="form"
+							class="form-horizontal">
+
+							<div class="form-group">
+								<b>{{ form.name.label }}</b>
+								{{ form.name(class="form-control", value=name) }}
+							</div>
+							<div class="form-group">
+								<b>{{ form.email.label }}</b>
+								{{ form.email(class="form-control", value=email) }}
+							</div>
+
+							<hr>
+
+							<div class="form-group">
+								<b>{{ form.confirm.label }}</b>
+								{{ form.confirm(class="form-control") }}
+							</div>
+							<div class="form-group">
+								<b>{{ form.password.label }}</b>
+								{{ form.password(class="form-control") }}
+							</div>
+
+							<hr>
+
+							<div class="form-group">
+								<b>{{ form.affiliation.label }}</b>
+								{{ form.affiliation(class="form-control", value=affiliation or "") }}
+							</div>
+							<div class="form-group">
+								<b>{{ form.website.label }}</b>
+								{{ form.website(class="form-control", value=website or "") }}
+							</div>
+							<div class="form-group">
+								<b>{{ form.country.label }}</b>
+								{{ form.country(class="form-control custom-select", value=country) }}
+							</div>
+
+							<hr>
+
+							{{ render_extra_fields(form.extra) }}
+
+							<div id="results" class="form-group"></div>
+
+							<div class="form-group">
+								{{ form.submit(class="btn btn-primary btn-block", value="UPDATE") }}
+							</div>
+						</form>
+						{% endwith %}
+					</div>
+
+					<div class="tab-pane fade" id="tokens" role="tabpanel">
+						{% with form = Forms.self.TokensForm() %}
+						<form method="POST" id="user-token-form">
+							<div class="form-group">
+								<b>{{ form.expiration.label }}</b>
+								{{ form.expiration(class="form-control") }}
+							</div>
+
+							<div class="form-group text-right">
+								{{ form.submit(class="btn btn-primary", value="GENERATE KEY") }}
+							</div>
+						</form>
+						{% endwith %}
+
+						{% if tokens %}
+						<hr>
+						<h4 class="text-center" style="font-family: 'Orbitron'; color: var(--ice-blue);">ACTIVE KEYS
+						</h4>
+						<div class="table-responsive">
+							<table class="table">
+								<thead>
+									<tr>
+										<td class="text-center"><b>Created</b></td>
+										<td class="text-center"><b>Expiration</b></td>
+										<td class="text-center"><b>Revoke</b></td>
+									</tr>
+								</thead>
+								<tbody>
+									{% for token in tokens %}
+									<tr>
+										<td class="text-center"><span
+												data-time="{{ token.created | isoformat }}"></span></td>
+										<td class="text-center"><span
+												data-time="{{ token.expiration | isoformat }}"></span></td>
+										<td class="text-center">
+											<span class="delete-token" role="button" data-token-id="{{ token.id }}">
+												<i class="fas fa-times fa-lg"></i>
+											</span>
+										</td>
+									</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+						{% endif %}
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}
+
+{% block entrypoint %}
+<script defer src="{{ url_for('views.themes', path='js/pages/settings.js') }}"></script>
+{% endblock %}

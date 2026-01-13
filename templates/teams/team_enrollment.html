@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. JUMBOTRON === */
+	.jumbotron {
+		background: transparent !important;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.jumbotron h1 {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 4px;
+		text-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 2. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 40px 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-top: 20px;
+		text-align: center;
+	}
+
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 3. CONTENT STYLING === */
+	.status-alert {
+		font-family: 'Orbitron';
+		color: #ef4444;
+		font-weight: bold;
+		border: 1px solid #ef4444;
+		padding: 10px 20px;
+		display: inline-block;
+		margin-bottom: 20px;
+		background: rgba(239, 68, 68, 0.1);
+		animation: pulse-red 2s infinite;
+	}
+
+	@keyframes pulse-red {
+		0% {
+			box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+		}
+
+		70% {
+			box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+		}
+
+		100% {
+			box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+		}
+	}
+
+	.welcome-text {
+		font-family: 'JetBrains Mono', monospace;
+		font-size: 1.1rem;
+		color: var(--ice-dark);
+		margin-bottom: 30px;
+		font-weight: 600;
+	}
+
+	/* Buttons */
+	.action-btn {
+		display: block;
+		width: 100%;
+		padding: 20px;
+		margin-bottom: 15px;
+		text-align: center;
+		text-decoration: none;
+		font-family: 'Orbitron';
+		font-weight: bold;
+		font-size: 1.1rem;
+		border-radius: 6px;
+		transition: all 0.2s;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.btn-join {
+		background: var(--ice-blue);
+		color: #fff;
+		border: 1px solid var(--ice-cyan);
+		box-shadow: 0 4px 0 rgba(0, 40, 56, 0.3);
+	}
+
+	.btn-join:hover {
+		background: var(--ice-cyan);
+		color: #002838;
+		transform: translateY(-2px);
+		box-shadow: 0 0 20px var(--ice-cyan);
+		text-decoration: none;
+	}
+
+	.btn-create {
+		background: rgba(255, 255, 255, 0.6);
+		color: var(--ice-dark);
+		border: 1px solid var(--ice-dark);
+		box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+	}
+
+	.btn-create:hover {
+		background: #fff;
+		transform: translateY(-2px);
+		text-decoration: none;
+	}
+
+	.btn-official {
+		background: linear-gradient(45deg, #002838, #004e66);
+		color: #fff;
+		border: 1px solid var(--ice-cyan);
+		margin-bottom: 20px;
+	}
+
+	.btn-official:hover {
+		color: var(--ice-cyan);
+		box-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	hr {
+		border-top: 1px solid var(--ice-blue);
+		opacity: 0.3;
+		margin: 30px 0;
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>// TEAM //</h1>
+	</div>
+</div>
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-6 offset-md-3">
+
+			<div class="tactical-board-container">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				<div class="status-alert">
+					<i class="fas fa-exclamation-triangle mr-2"></i> STATUS: UNASSIGNED
+				</div>
+
+				<div class="welcome-text">
+					<p>Welcome to <strong>{{ Configs.ctf_name }}</strong>.</p>
+					<p>Operative profile verified. You must join a squadron or establish a new unit to participate in
+						operations.</p>
+				</div>
+
+				{% if integrations.mlc() %}
+				<a class="action-btn btn-official" href="{{ url_for('auth.oauth_login') }}">
+					<i class="fas fa-shield-alt mr-2"></i> PLAY WITH OFFICIAL TEAM
+				</a>
+
+				<hr>
+
+				<div class="row">
+					<div class="col-md-6">
+						<a class="action-btn btn-join" href="{{ url_for('teams.join') }}">
+							<i class="fas fa-sign-in-alt mb-2 d-block fa-2x"></i>
+							JOIN TEAM
+						</a>
+					</div>
+					<div class="col-md-6">
+						<a class="action-btn btn-create" href="{{ url_for('teams.new') }}">
+							<i class="fas fa-plus-circle mb-2 d-block fa-2x"></i>
+							CREATE TEAM
+						</a>
+					</div>
+				</div>
+
+				{% else %}
+				<div class="row">
+					<div class="col-md-6 px-2">
+						<a class="action-btn btn-join" href="{{ url_for('teams.join') }}">
+							<i class="fas fa-users mb-2 d-block fa-2x"></i>
+							JOIN TEAM
+						</a>
+					</div>
+					<div class="col-md-6 px-2">
+						<a class="action-btn btn-create" href="{{ url_for('teams.new') }}">
+							<i class="fas fa-plus-square mb-2 d-block fa-2x"></i>
+							NEW TEAM
+						</a>
+					</div>
+				</div>
+				{% endif %}
+
+			</div>
+
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

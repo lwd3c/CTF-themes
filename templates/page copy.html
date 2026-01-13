@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+	<div class="container-fluid px-0"
+		style="min-height: 100vh; position: relative; overflow: hidden; backdrop-filter: blur(1px); border-radius: 0px; font-family: 'Courier New', Courier, monospace !important;">
+		<div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.7;">
+			<div
+				style="position: absolute; top: 10%; left: 5%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(135, 206, 250, 0.15) 0%, transparent 70%); border-radius: 50%; animation: float 20s infinite linear;">
+			</div>
+			<div
+				style="position: absolute; bottom: 20%; right: 10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%); border-radius: 50%; animation: float 25s infinite linear reverse;">
+			</div>
+			<div
+				style="position: absolute; top: 40%; right: 20%; width: 200px; height: 200px; background: radial-gradient(circle, rgba(70, 130, 180, 0.08) 0%, transparent 70%); border-radius: 50%; animation: float 15s infinite linear;">
+			</div>
+		</div>
+
+		<div class="row justify-content-center mx-0" style="position: relative; z-index: 1;">
+			<div class="col-12 col-lg-10 col-xl-8 px-4 py-5">
+				<div class="text-center mb-4 position-relative">
+					<div class="logo-glow" style="
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        width: 800px;
+                        height: 800px;
+                        background: radial-gradient(circle, rgba(173, 216, 230, 0.3) 0%, transparent 60%);
+                        z-index: -1;
+                        border-radius: 50%;
+                        animation: pulse 3s infinite alternate;
+                        opacity: 0.8;
+                    "></div>
+
+					<div class="text-center mb-3 position-relative">
+						<div class="logo-glow" style="
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            width: 800px;
+                            height: 800px;
+                            background: radial-gradient(circle, rgba(173, 216, 230, 0.3) 0%, transparent 60%);
+                            z-index: -1;
+                            border-radius: 50%;
+                            animation: pulse 3s infinite alternate;
+                            opacity: 0.8;
+                        "></div>
+
+						<div class="logo-container" style="position: relative; display: inline-block;">
+							<div
+								style="position: absolute; top: -25px; left: -25px; right: -25px; bottom: -25px; border: 3px solid rgba(68, 178, 247, 0.8); border-radius: 50%; animation: rotate 10s linear infinite;">
+							</div>
+							<div
+								style="position: absolute; top: -40px; left: -40px; right: -40px; bottom: -40px; border: 2px dashed rgba(255, 255, 255, 0.8); border-radius: 50%; animation: rotate 15s linear infinite reverse;">
+							</div>
+
+							<img class="mx-auto d-block animated-logo" style="
+									max-width: 700px; 
+									width: 100%;
+									padding: 0;
+									/* ĐÃ GIẢM BRIGHTNESS TỪ 1.1 XUỐNG 0.9 */
+									filter: drop-shadow(0 15px 35px rgba(135, 206, 250, 0.5)) drop-shadow(0 0 60px rgba(178, 34, 34, 0.4)) brightness(0);
+									animation: floatLogo 6s ease-in-out infinite, logoGlow 4s ease-in-out infinite;
+									transform-origin: center;
+									cursor: pointer;
+									border: none;
+									border-radius: 0;
+									background: transparent;
+									backdrop-filter: none;
+								" src="/themes/core/static/img/logo.png?d=d5fece94"
+								onclick="this.style.animationPlayState = this.style.animationPlayState === 'paused' ? 'running' : 'paused';"
+								title="Click to pause/resume animation" />
+						</div>
+					</div>
+				</div>
+
+				<div class="text-center mb-5">
+					<h1 class="text-center" style="
+					    color: #00BFFF; /* Deep Sky Blue - Màu nền cơ bản */
+					    margin: 20px 0 10px;
+					    font-size: 4rem;
+					    font-weight: 800;
+					    letter-spacing: 1.5px;
+					    text-shadow: 
+					        0 2px 6px rgba(0,0,0,0.15),
+					        0 0 20px rgba(0, 191, 255, 0.8), /* Deep Sky Blue Shadow */
+					        0 0 30px rgba(224, 255, 255, 0.9); /* Light Cyan Shadow (vẫn giữ độ sáng) */
+					    background: linear-gradient(45deg, #00BFFF, #1E90FF, #00CED1); /* Deep Sky Blue, Dodger Blue, Dark Cyan */
+					    -webkit-background-clip: text;
+					    background-clip: text;
+					    color: transparent; 
+					    animation: textShine 3s infinite alternate, textFloat 5s ease-in-out infinite;
+					    padding: 25px 40px;
+					    display: inline-block;
+					    position: relative;
+					    
+					">
+						Welcome to MTA CTF 2025
+					</h1>
+
+					<p class="text-center" style="
+                        color: #708090; /* Slate Gray */
+                        margin-bottom: 20px; 
+                        font-size: 1.3rem; 
+                        font-weight: 500;
+                        display: inline-block;
+                        padding: 8px 25px;
+                        animation: fadeIn 2s ease-out; ">
+						<span
+							style="color: #4682B4; font-weight: 700; text-shadow: 0 0 5px rgba(70, 130, 180, 0.6);">MTA
+							Security
+							Club</span>
+					</p>
+				</div>
+
+				<div class="text-center mb-5">
+					<div class="countdown-container" style="
+				        border-radius: 15px; /* Slightly reduced border radius */
+				        padding: 30px;
+				        margin: 0 auto 40px;
+				        /* max-width: 600px; <--- ĐÃ BỎ ĐI */
+				        border: 0px; 
+				        backdrop-filter: blur(15px);
+				        box-shadow: none; 
+				        position: relative;
+				        overflow: hidden;
+				        animation: slideUp 1s ease-out;
+				    ">
+						<p id="countdown-text" style="
+				            color: #4682B4; 
+				            margin-bottom: 15px;
+				            font-size: 1.3rem;
+				            font-weight: 600;
+				            text-transform: uppercase;
+				            letter-spacing: 3px;
+				            position: relative;
+				            font-family: 'Courier New', Courier, monospace !important;
+				        ">CTF WILL START IN</p>
+
+						<div id="countdown-timer" style="
+						    font-size: 3.5rem;
+						    font-weight: 800;
+						    color: #9370DB; /* Medium Purple - Màu tím cơ bản */
+						    font-family: 'Courier New', Courier, monospace !important;
+						    letter-spacing: 4px;
+						    /* Hiệu ứng Text Shadow mới: kết hợp đổ bóng sâu và ánh sáng tím neon */
+						    text-shadow: 
+						        0 0 10px #9370DB, /* Ánh sáng neon 1 */
+						        0 0 20px #9370DB, /* Ánh sáng neon 2 */
+						        0 4px 8px rgba(0,0,0,0.3); /* Đổ bóng sâu */
+						    animation: countdownPulse 2s infinite, countdownTilt 8s ease-in-out infinite alternate; /* Giữ nguyên animation */
+						    transform: perspective(500px) rotateX(0deg) rotateY(0deg); 
+						    transition: transform 0.5s ease;
+						">--d --h --m --s</div>
+
+						<style>
+							/* Cần cập nhật lại keyframes countdownPulse để phù hợp với màu Tím mới */
+							@keyframes countdownPulse {
+
+								0%,
+								100% {
+									/* Màu Neon Tím */
+									text-shadow:
+										0 0 10px #9370DB,
+										0 0 20px #9370DB,
+										0 4px 8px rgba(0, 0, 0, 0.3);
+								}
+
+								50% {
+									/* Màu Neon Tím mạnh hơn */
+									text-shadow:
+										0 0 15px #9370DB,
+										0 0 35px #9370DB,
+										0 6px 12px rgba(0, 0, 0, 0.4);
+								}
+							}
+
+							/* Giữ nguyên keyframes countdownTilt */
+							@keyframes countdownTilt {
+								0% {
+									transform: perspective(500px) rotateX(0deg) rotateY(0deg);
+									filter: brightness(1);
+								}
+
+								50% {
+									transform: perspective(500px) rotateX(3deg) rotateY(5deg);
+									filter: brightness(1.2);
+								}
+
+								100% {
+									transform: perspective(500px) rotateX(-3deg) rotateY(-5deg);
+									filter: brightness(1);
+								}
+							}
+						</style>
+
+						<div class="countdown-labels"
+							style="display:flex; justify-content:center; gap:50px; margin-top:15px; color: #4682B4; font-weight:600; font-size:1rem; font-family: 'Courier New', Courier, monospace !important;">
+							<span>DAYS</span>
+							<span>HOURS</span>
+							<span>MINUTES</span>
+							<span>SECONDS</span>
+						</div>
+					</div>
+				</div>
+
+				<script>
+					// Thời gian bắt đầu và kết thúc CTF (Vietnam GMT+7)
+					const startTime = new Date("2026-01-17T09:00:00+07:00").getTime();
+					const endTime = new Date("2026-01-18T21:00:00+07:00").getTime();
+
+					function updateCountdown() {
+						const now = new Date().getTime();
+						let diff;
+						const countdownText = document.getElementById("countdown-text");
+						const countdownTimer = document.getElementById("countdown-timer");
+
+						if (now < startTime) {
+							// Trước khi bắt đầu
+							countdownText.innerText = "CTF WILL START IN";
+							diff = startTime - now;
+						} else if (now >= startTime && now < endTime) {
+							// Sau khi bắt đầu nhưng chưa kết thúc
+							countdownText.innerText = "CTF WILL END IN";
+							diff = endTime - now;
+						} else {
+							// Sau khi kết thúc
+							countdownText.innerText = "CTF ENDED";
+							countdownTimer.innerText = "0d 0h 0m 0s";
+							countdownTimer.style.color = '#708090'; // Slate Gray for ended state
+							clearInterval(countdownInterval);
+							return;
+						}
+
+						const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+						const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+						const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+						const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+						countdownTimer.innerText = `${ days }d ${ hours }h ${ minutes }m ${ seconds }s`;
+					}
+
+					// Cập nhật mỗi giây
+					const countdownInterval = setInterval(updateCountdown, 1000);
+					updateCountdown();
+				</script>
+
+
+				<div class="mb-5">
+					<div class="rules-container" style="
+				        padding: 30px 40px;
+				        box-shadow: none; 
+				    ">
+						<h3 class="text-center mb-5" style="
+				            color: #1E90FF;
+				            font-size: 2.5rem;
+				            font-weight: 700;
+				            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+				            position: relative;
+				            display: block;
+				            padding: 15px 40px;
+				            margin-left: auto;
+				            margin-right: auto;
+				        ">
+							📜 Rules 📜
+						</h3>
+
+						<ul style="list-style-type: none; padding-left: 0;">
+							<li style="margin-bottom: 15px; padding: 10px 0; color: #1A5276;">
+								<strong style="color: #1E90FF;">1. Không phá hệ thống:</strong>
+								Nghiêm cấm tấn công nền tảng CTF (scoreboard, server, dịch vụ nội bộ…). Chỉ tập trung
+								vào challenge.
+							</li>
+							<li style="margin-bottom: 15px; padding: 10px 0; color: #1A5276;">
+								<strong style="color: #1E90FF;">2. Hợp tác có giới hạn:</strong>
+								Được trao đổi kiến thức và thảo luận hướng làm, nhưng <b>không</b> chia sẻ flag dưới mọi
+								hình thức.
+							</li>
+							<li style="margin-bottom: 15px; padding: 10px 0; color: #1A5276;">
+								<strong style="color: #1E90FF;">3. Định dạng flag:</strong>
+								Flag có dạng <code>MSEC{...}</code>, trừ khi đề bài ghi rõ định dạng khác.
+							</li>
+							<li style="margin-bottom: 15px; padding: 10px 0; color: #1A5276;">
+								<strong style="color: #1E90FF;">4. Tool dùng cho văn minh:</strong>
+								Có thể dùng tool tự động, nhưng spam scan / brute-force quá đà sẽ bị cảnh cáo hoặc khóa
+								tài khoản tạm thời.
+							</li>
+							<li style="padding: 10px 0; color: #1A5276;">
+								<strong style="color: #1E90FF;">5. Báo lỗi ngay:</strong>
+								Phát hiện bug, unintended solution hoặc vấn đề hệ thống → nhắn ngay cho BTC qua Discord.
+							</li>
+						</ul>
+
+
+					</div>
+				</div>
+
+
+				<div class="text-center mb-5" style="margin-top: 50px;">
+					<div style="
+                        padding: 40px;
+                        box-shadow: none; /* Removed Box Shadow */
+                        animation: fadeInUp 1.5s ease-out;
+                    ">
+						<h3
+							style="color: #1d87dd; font-size: 2rem; font-weight: 700; margin-bottom: 25px; text-shadow: 0 2px 4px rgba(101, 157, 221, 0.1);">
+							Connect With Us
+						</h3>
+
+						<div class="social-icons"
+							style="display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;">
+							<a href="https://mtasecurity.github.io/MSEC"
+								style="color: #007bff; /* Blue for Globe */ font-size: 2.5rem; transition: all 0.3s ease; transform-origin: center; display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); border: 0px;"
+								onmouseenter="this.style.transform='scale(1.3) rotate(10deg)'; this.style.color='#007bff'; this.style.background='rgba(0, 123, 255, 0.1)'; this.style.border='0px';"
+								onmouseleave="this.style.transform='scale(1) rotate(0deg)'; this.style.color='#007bff'; this.style.background='rgba(255, 255, 255, 0.8)'; this.style.border='0px';">
+								<i class="fas fa-globe" aria-hidden="true"></i>
+							</a>
+							<a href="https://web.facebook.com/msec.club"
+								style="color: #1877F2; /* Facebook Blue */ font-size: 2.5rem; transition: all 0.3s ease; transform-origin: center; display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); border: 0px;"
+								onmouseenter="this.style.transform='scale(1.3) rotate(-10deg)'; this.style.color='#1877F2'; this.style.background='rgba(24, 119, 242, 0.1)'; this.style.border='0px';"
+								onmouseleave="this.style.transform='scale(1) rotate(0deg)'; this.style.color='#1877F2'; this.style.background='rgba(255, 255, 255, 0.8)'; this.style.border='0px';">
+								<i class="fab fa-facebook" aria-hidden="true"></i>
+							</a>
+							<a href="https://github.com/MtaSecurity/MSEC"
+								style="color: #181717; /* GitHub Black */ font-size: 2.5rem; transition: all 0.3s ease; transform-origin: center; display: flex; align-items: center; justify-content: center; width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 255, 255, 0.8); border: 0px;"
+								onmouseenter="this.style.transform='scale(1.3) rotate(10deg)'; this.style.color='#181717'; this.style.background='rgba(24, 23, 23, 0.1)'; this.style.border='0px';"
+								onmouseleave="this.style.transform='scale(1) rotate(0deg)'; this.style.color='#181717'; this.style.background='rgba(255, 255, 255, 0.8)'; this.style.border='0px';">
+								<i class="fab fa-github" aria-hidden="true"></i>
+							</a>
+						</div>
+					</div>
+
+					<div class="text-center mb-4">
+						<a href="https://discord.gg/FFJjYN8e" style="
+					            display: inline-block; 
+					            /* Discord Gradient: Deep Purple/Blue */
+					            background: linear-gradient(135deg, #5865F2, #7289DA); 
+					            color: white; 
+					            padding: 14px 35px; /* Tăng padding */
+					            border-radius: 12px; 
+					            text-decoration: none; 
+					            font-weight: 700; /* Tăng font weight */
+					            font-size: 1.3rem; /* Tăng font size */
+					            box-shadow: 0 4px 15px rgba(88, 101, 242, 0.4); /* Thêm box shadow nhẹ */
+					            transition: all 0.3s ease; 
+					            border: 1px solid rgba(255, 255, 255, 0.5); /* Thêm viền trắng mờ */
+					            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+					        " onmouseenter="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 25px rgba(88, 101, 242, 0.6)'; this.style.border='1px solid white';"
+							onmouseleave="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(88, 101, 242, 0.4)'; this.style.border='1px solid rgba(255, 255, 255, 0.5)';">
+							<i class="fab fa-discord" style="margin-right: 10px;"></i>
+							Join Our Discord Community
+						</a>
+					</div>
+
+					<h4 class="text-center" style="
+					    margin-top: 40px; 
+					    padding-top: 30px; 
+					">
+						<a href="admin" style="
+					            display: inline-block; 
+					            background: linear-gradient(135deg, #1A5276, #4682B4); 
+					            color: #fff; 
+					            padding: 16px 40px; /* Tăng padding */
+					            border-radius: 15px; /* Tăng border radius */
+					            text-decoration: none; 
+					            font-weight: 800; /* Rất đậm */
+					            font-size: 1.4rem; /* Rất lớn */
+					            box-shadow: 0 4px 15px rgba(26, 82, 118, 0.3); /* Shadow ban đầu */
+					            transition: all 0.3s ease; 
+					            position: relative; 
+					            overflow: hidden; 
+					            border: 2px solid #ADD8E6; /* Viền xanh nhạt nổi bật */
+					        " onmouseenter="
+					            this.style.transform='translateY(-8px)'; /* Nhấc cao hơn */
+					            this.style.boxShadow='0 15px 30px rgba(70, 130, 180, 0.7)'; /* Bóng nổi bật hơn */
+					            this.style.border='2px solid white';
+					            this.querySelector('span').style.opacity='1'; 
+					            this.querySelector('span').style.left='100%';
+					        " onmouseleave="
+					            this.style.transform='translateY(0)'; 
+					            this.style.boxShadow='0 4px 15px rgba(26, 82, 118, 0.3)'; 
+					            this.style.border='2px solid #ADD8E6';
+					        ">
+							<i class="fas fa-sign-in-alt" style="margin-right: 10px;"></i>
+							Click here to login CTF
+							<span style="
+					                position: absolute; 
+					                top: -50%; 
+					                left: -50%; 
+					                width: 200%; 
+					                height: 200%; 
+					                background: linear-gradient(transparent, rgba(255, 255, 255, 0.4), transparent); 
+					                transform: rotate(30deg); 
+					                transition: all 0.5s ease; 
+					                opacity: 0;
+					            "></span>
+						</a>
+					</h4>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<style>
+		/* Định nghĩa lại keyframes logoGlow và countdownPulse để phù hợp với màu Winter Icy */
+		@keyframes logoGlow {
+
+			0%,
+			100% {
+				filter: drop-shadow(0 15px 35px rgba(173, 216, 230, 0.5)) drop-shadow(0 0 60px rgba(70, 130, 180, 0.4)) brightness(0.95);
+			}
+
+			50% {
+				filter: drop-shadow(0 20px 45px rgba(173, 216, 230, 0.7)) drop-shadow(0 0 80px rgba(70, 130, 180, 0.6)) brightness(1.05);
+			}
+		}
+
+		@keyframes countdownPulse {
+
+			0%,
+			100% {
+				text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1), 0 0 20px rgba(70, 130, 180, 0.6);
+			}
+
+			50% {
+				text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15), 0 0 30px rgba(70, 130, 180, 0.9);
+			}
+		}
+
+		/* Giữ nguyên các keyframes khác */
+		@keyframes float {
+
+			0%,
+			100% {
+				transform: translateY(0) rotate(0deg);
+			}
+
+			50% {
+				transform: translateY(-20px) rotate(180deg);
+			}
+		}
+
+		@keyframes pulse {
+			0% {
+				opacity: 0.2;
+				transform: translate(-50%, -50%) scale(0.9);
+			}
+
+			100% {
+				opacity: 0.3;
+				transform: translate(-50%, -50%) scale(1.1);
+			}
+		}
+
+		@keyframes rotate {
+			0% {
+				transform: rotate(0deg);
+			}
+
+			50% {
+				transform: rotate(180deg);
+			}
+
+			100% {
+				transform: rotate(360deg);
+			}
+		}
+
+		@keyframes floatLogo {
+
+			0%,
+			100% {
+				transform: translateY(0) scale(1);
+			}
+
+			50% {
+				transform: translateY(-20px) scale(1.03);
+			}
+		}
+
+		@keyframes textShine {
+			0% {
+				background-position: 0% 50%;
+			}
+
+			100% {
+				background-position: 100% 50%;
+			}
+		}
+
+		@keyframes textFloat {
+
+			0%,
+			100% {
+				transform: translateY(0);
+			}
+
+			50% {
+				transform: translateY(-5px);
+			}
+		}
+
+		@keyframes slideUp {
+			0% {
+				opacity: 0;
+				transform: translateY(50px);
+			}
+
+			100% {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes fadeIn {
+			0% {
+				opacity: 0;
+			}
+
+			100% {
+				opacity: 1;
+			}
+		}
+
+		@keyframes bounceIn {
+			0% {
+				transform: scale(0.8);
+				opacity: 0;
+			}
+
+			60% {
+				transform: scale(1.1);
+				opacity: 1;
+			}
+
+			100% {
+				transform: scale(1);
+				opacity: 1;
+			}
+		}
+
+		@keyframes fadeInUp {
+			0% {
+				opacity: 0;
+				transform: translateY(30px);
+			}
+
+			100% {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* Đảm bảo Font Awesome Icons không bị ảnh hưởng bởi font monospace */
+		.container-fluid.px-0 .fab,
+		.container-fluid.px-0 .fas,
+		.container-fluid.px-0 [class*="fa-"] {
+			font-family: 'Font Awesome 5 Free', 'Font Awesome 5 Brands', sans-serif !important;
+			font-weight: 900 !important;
+		}
+
+		/* Áp dụng font Monospace cho tất cả các text bên trong container chính, trừ icon */
+		.container-fluid.px-0 * {
+			font-family: 'Courier New', Courier, monospace !important;
+		}
+
+		/* Sửa lại CSS cho tiêu đề Rules (vì đã gộp) */
+		.rules-container h3.text-center {
+			margin-bottom: 25px !important;
+		}
+	</style>
+</div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<title>{{ Configs.ctf_name }}</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="shortcut icon" href="{{ Configs.ctf_small_icon }}" type="image/x-icon">
+	<link rel="stylesheet" href="{{ url_for('views.themes', path='css/fonts.css') }}">
+	<link rel="stylesheet" href="{{ url_for('views.themes', path='css/main.css') }}">
+	<link rel="stylesheet" href="{{ url_for('views.themes', path='css/core.css') }}">
+
+	{% block stylesheets %}
+	{% endblock %}
+
+	{{ Plugins.styles }}
+	<script id="init-data" type="application/json">
+	{{ {
+	  "urlRoot": request.script_root,
+	  "csrfNonce": Session.nonce,
+	  "userMode": Configs.user_mode,
+	  "userId": Session.id,
+	  "start": Configs.start,
+	  "end": Configs.end,
+	  "theme_settings": Configs.theme_settings
+	} | tojson }}
+	</script>
+
+	<script type="text/javascript">
+		var init = JSON.parse(document.getElementById('init-data').textContent);
+	</script>
+
+	{{ Configs.theme_header }}
+</head>
+
+<body>
+	{% include "components/navbar.html" %}
+
+	<main role="main">
+		{% block content %}
+		{% endblock %}
+	</main>
+
+	<footer class="footer">
+		<div class="container text-center">
+			<a href="https://www.facebook.com/msec.club" class="text-secondary">
+				<small class="text-muted" style="color:rgb(43, 39, 39) !important; font-family: 'JetBrains Mono'">Make
+					MSEC Great Again !!!</small>
+			</a>
+		</div>
+	</footer>
+
+	<div class="snow">
+		<video autoplay loop muted>
+			<source src="{{ url_for('views.themes', path='videos/snow-background-loop-CiXWHUpoD44.mp4') }}">
+		</video>
+	</div>
+
+	<script defer src="{{ url_for('views.themes', path='js/vendor.bundle.js') }}"></script>
+	<script defer src="{{ url_for('views.themes', path='js/core.js') }}"></script>
+	<script defer src="{{ url_for('views.themes', path='js/helpers.js') }}"></script>
+
+	{% block entrypoint %}
+	<script defer src="{{ url_for('views.themes', path='js/pages/main.js') }}"></script>
+	{% endblock %}
+
+	{% block scripts %}
+	{% endblock %}
+
+	{{ Plugins.scripts }}
+
+	{{ Configs.theme_footer }}
+
+	<!-- 🎄 Christmas Background Music -->
+	<audio id="bg-music" loop>
+		<source src="{{ url_for('views.themes', path='../static/sounds/music.mp3') }}" type="audio/mpeg">
+	</audio>
+
+	<!-- 🎵 Music Toggle Button -->
+	<div id="music-toggle" style="
+	    position: fixed;
+	    bottom: 20px;
+	    right: 20px;
+	    width: 50px;
+	    height: 50px;
+	    background: rgba(0,0,0,0.6);
+	    border-radius: 50%;
+	    display: flex;
+	    justify-content: center;
+	    align-items: center;
+	    cursor: pointer;
+	    z-index: 9999;
+	">
+		<span id="music-icon" style="font-size: 24px; color: white;">🔊</span>
+	</div>
+	<script>
+		const music = document.getElementById("bg-music");
+		const toggle = document.getElementById("music-toggle");
+		const icon = document.getElementById("music-icon");
+
+		// Khởi tạo âm lượng
+		music.volume = 1.0;
+
+		// Lấy trạng thái từ localStorage
+		let musicEnabled = localStorage.getItem("musicEnabled");
+		if (musicEnabled === null) musicEnabled = "1"; // mặc định bật
+		if (musicEnabled === "1") {
+			music.play().catch(() => { });
+			icon.textContent = "🔊";
+		} else {
+			music.pause();
+			icon.textContent = "🔇";
+		}
+
+		// Bật/tắt khi click icon
+		toggle.addEventListener("click", () => {
+			if (music.paused) {
+				music.play().catch(() => { });
+				icon.textContent = "🔊";
+				localStorage.setItem("musicEnabled", "1");
+			} else {
+				music.pause();
+				icon.textContent = "🔇";
+				localStorage.setItem("musicEnabled", "0");
+			}
+		});
+
+		// Nếu chưa tương tác, click bất kỳ chỗ nào để lần đầu phát nhạc
+		document.addEventListener("click", () => {
+			if (localStorage.getItem("musicEnabled") === "1" && music.paused) {
+				music.play().catch(() => { });
+			}
+		}, { once: true });
+	</script>
+
+</body>
+
+</html>

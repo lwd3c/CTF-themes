@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('views.themes', path='css/challenge-board.css') }}">
+
+<style>
+	:root {
+		/* Palette Băng Giá (Đồng bộ với Scoreboard) */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.25);
+		--ice-solid: rgba(255, 255, 255, 0.85);
+	}
+
+	/* === 1. GLOBAL & JUMBOTRON === */
+	#challenges-board {
+		position: relative;
+		z-index: 2;
+	}
+
+	.jumbotron {
+		background: transparent !important;
+		padding-bottom: 0.5rem;
+		margin-bottom: 2rem;
+		text-align: center;
+	}
+
+	.jumbotron h1 {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 4px;
+		text-shadow: 0 0 15px var(--ice-cyan);
+		margin-bottom: 5px;
+	}
+
+	.jumbotron p {
+		font-family: 'JetBrains Mono';
+		color: var(--ice-dark);
+		font-weight: 800;
+		background: rgba(255, 255, 255, 0.8);
+		backdrop-filter: blur(5px);
+		display: inline-block;
+		padding: 5px 25px;
+		border-radius: 50px;
+		font-size: 0.9rem;
+		border: 2px solid var(--ice-blue);
+	}
+
+	/* === 2. HUD CONTAINER (Khung kính) === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.6);
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		border-radius: 12px;
+		margin-bottom: 50px;
+		position: relative;
+	}
+
+	/* Góc trang trí (Đã fix lỗi nền đen) */
+	.hud-corner {
+		position: absolute;
+		width: 30px;
+		height: 30px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 3. CATEGORY HEADERS === */
+	.category-header {
+		font-family: 'Orbitron', sans-serif;
+		color: #fff;
+		border-bottom: 2px solid var(--ice-cyan);
+		margin-bottom: 25px;
+		margin-top: 15px;
+		padding-bottom: 8px;
+		display: flex;
+		align-items: center;
+		text-shadow: 0 0 10px var(--ice-blue);
+	}
+
+	.category-header h3 {
+		font-weight: 800;
+		text-transform: uppercase;
+		font-size: 1.8rem;
+		margin: 0;
+	}
+
+	/* === 4. CHALLENGE BUTTONS (STYLE BĂNG GIÁ) === */
+	/* Target sâu để ghi đè mọi CSS cũ */
+	#challenges-board .challenge-button,
+	#challenges-board .btn-danger,
+	/* Phòng trường hợp nó hiện nút đỏ */
+	.challenge-button {
+		/* Nền trắng xanh đục */
+		background-color: var(--ice-solid) !important;
+		background-image: none !important;
+
+		/* Viền và Chữ */
+		border: 2px solid var(--ice-blue) !important;
+		color: var(--ice-dark) !important;
+
+		font-family: 'JetBrains Mono', monospace !important;
+		font-weight: 800 !important;
+		font-size: 0.95rem;
+		width: 100%;
+		padding: 15px 10px;
+		margin-bottom: 15px;
+		border-radius: 6px !important;
+		position: relative;
+		transition: all 0.2s ease-in-out;
+		box-shadow: 0 5px 0 rgba(0, 150, 199, 0.2) !important;
+
+		/* Cắt góc */
+		clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+	}
+
+	/* Hover Effect */
+	#challenges-board .challenge-button:hover {
+		background-color: #fff !important;
+		color: var(--ice-blue) !important;
+		border-color: var(--ice-cyan) !important;
+		transform: translateY(-3px);
+		box-shadow: 0 0 25px var(--ice-cyan) !important;
+	}
+
+	/* Solved State */
+	#challenges-board .challenge-button.solved {
+		background-color: rgba(209, 250, 229, 0.9) !important;
+		/* Xanh lá nhạt */
+		border-color: #059669 !important;
+		color: #064e3b !important;
+		opacity: 1 !important;
+		box-shadow: 0 5px 0 rgba(5, 150, 105, 0.2) !important;
+	}
+
+	/* === 5. EXTRAS === */
+	.alert {
+		background: rgba(255, 255, 255, 0.9) !important;
+		border: 2px solid var(--ice-blue) !important;
+		color: var(--ice-dark) !important;
+		font-family: 'JetBrains Mono', monospace;
+		font-weight: bold;
+		border-radius: 8px;
+	}
+
+	.spinner-border {
+		border-color: #fff;
+		border-right-color: var(--ice-cyan);
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron text-center">
+	<div class="container">
+		<h1>// CHALLENGES //</h1>
+		<p class="lead">SELECT TARGET TO ENGAGE</p>
+	</div>
+</div>
+
+<div class="modal fade" id="challenge-window" tabindex="-1" role="dialog">
+</div>
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-12">
+			{% include "components/errors.html" %}
+		</div>
+	</div>
+
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<div id='challenges-board'>
+			<div class="min-vh-50 d-flex align-items-center">
+				<div class="text-center w-100">
+					<div class="spinner-border" role="status" style="width: 3rem; height: 3rem;">
+						<span class="sr-only">Loading...</span>
+					</div>
+					<div class="mt-3"
+						style="font-family: 'Orbitron'; letter-spacing: 2px; color: #fff; font-weight: bold; text-shadow: 0 0 5px var(--ice-cyan);">
+						SCANNING NETWORK...
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}
+
+{% block entrypoint %}
+<script defer src="{{ url_for('views.themes', path='js/pages/challenges.js') }}"></script>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		// Chạy lặp để bắt các nút được render bằng JS của CTFd
+		const forceIceStyle = setInterval(function () {
+			const btns = document.querySelectorAll('#challenges-board button, .challenge-button');
+			btns.forEach(btn => {
+				// Xóa class gây đỏ
+				btn.classList.remove('btn-danger', 'btn-primary');
+
+				// Ép style nếu CSS chưa ăn
+				if (getComputedStyle(btn).backgroundColor.includes('220, 53, 69')) { // Mã màu đỏ
+					btn.style.setProperty('background-color', 'rgba(255, 255, 255, 0.85)', 'important');
+					btn.style.setProperty('color', '#002838', 'important');
+					btn.style.setProperty('border', '2px solid #0096c7', 'important');
+				}
+			});
+		}, 500); // Quét mỗi 0.5s
+	});
+</script>
+{% endblock %}

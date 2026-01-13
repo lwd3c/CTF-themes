@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. GLOBAL TYPOGRAPHY === */
+	h1,
+	h2,
+	h3 {
+		font-family: 'Orbitron', sans-serif;
+		text-transform: uppercase;
+	}
+
+	body {
+		font-family: 'JetBrains Mono', monospace;
+	}
+
+	/* === 2. PROFILE HEADER === */
+	.jumbotron {
+		background: transparent !important;
+		padding: 0;
+		margin-bottom: 2rem;
+	}
+
+	.profile-header-wrapper {
+		text-align: center;
+		margin-bottom: 40px;
+		margin-top: 20px;
+	}
+
+	.team-name {
+		font-size: 3.5rem;
+		font-weight: 900;
+		color: #fff;
+		text-shadow: 0 0 20px var(--ice-cyan);
+		margin-bottom: 15px;
+		letter-spacing: 2px;
+	}
+
+	/* Badge Styles */
+	.badge-primary,
+	.badge-secondary {
+		background: rgba(0, 40, 56, 0.8);
+		border: 1px solid var(--ice-cyan);
+		color: #fff !important;
+		font-family: 'Orbitron';
+		font-size: 0.8em;
+		padding: 8px 15px;
+		margin: 0 5px;
+		box-shadow: 0 0 10px rgba(0, 234, 255, 0.2);
+		text-shadow: 0 0 5px var(--ice-cyan);
+		vertical-align: middle;
+		transition: all 0.3s ease;
+	}
+
+	.badge-secondary:hover,
+	.badge-primary:hover {
+		background: var(--ice-cyan);
+		color: var(--ice-dark) !important;
+		box-shadow: 0 0 20px var(--ice-cyan);
+		transform: scale(1.05);
+		text-shadow: none;
+	}
+
+	/* Stats Box */
+	.stats-row {
+		display: flex;
+		justify-content: center;
+		gap: 30px;
+		margin-top: 30px;
+	}
+
+	.stat-box {
+		background: rgba(255, 255, 255, 0.85);
+		border: 2px solid var(--ice-blue);
+		padding: 10px 25px;
+		border-radius: 8px;
+		text-align: center;
+		min-width: 150px;
+		box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+	}
+
+	.stat-value {
+		font-family: 'Orbitron';
+		font-size: 2rem;
+		font-weight: 900;
+		color: var(--ice-dark);
+	}
+
+	.stat-label {
+		font-family: 'JetBrains Mono';
+		font-size: 0.8rem;
+		font-weight: bold;
+		color: #004e66;
+		letter-spacing: 1px;
+	}
+
+	/* === 3. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-bottom: 40px;
+	}
+
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 4. TABLES === */
+	.table {
+		color: var(--ice-dark);
+		border-collapse: separate;
+		border-spacing: 0 8px;
+	}
+
+	.table thead td {
+		font-family: 'Orbitron';
+		font-weight: 800;
+		color: #fff;
+		text-transform: uppercase;
+		border: none;
+		border-bottom: 2px solid var(--ice-cyan);
+		padding: 15px;
+		text-shadow: 0 0 5px var(--ice-blue);
+	}
+
+	.table tbody tr {
+		background-color: var(--ice-solid);
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+		transition: all 0.3s ease;
+		border-radius: 6px;
+	}
+
+	.table tbody tr td:first-child {
+		border-top-left-radius: 6px;
+		border-bottom-left-radius: 6px;
+	}
+
+	.table tbody tr td:last-child {
+		border-top-right-radius: 6px;
+		border-bottom-right-radius: 6px;
+	}
+
+	.table td {
+		border: none;
+		padding: 15px;
+		vertical-align: middle;
+		font-weight: 600;
+	}
+
+	.table tbody tr:hover {
+		transform: scale(1.01) translateY(-2px);
+		background-color: #fff !important;
+		box-shadow: 0 5px 20px rgba(0, 234, 255, 0.3);
+	}
+
+	.table a {
+		color: var(--ice-dark);
+		text-decoration: none;
+	}
+
+	.table a:hover {
+		color: var(--ice-blue);
+		text-shadow: 0 0 5px var(--ice-cyan);
+	}
+
+	/* === 5. EXTRAS === */
+	#score-graph,
+	#keys-pie-graph,
+	#categories-pie-graph {
+		border-radius: 8px;
+		overflow: hidden;
+		background: rgba(255, 255, 255, 0.6);
+		border: 1px solid var(--ice-blue);
+	}
+
+	.section-title {
+		color: var(--ice-blue);
+		margin-bottom: 20px;
+		border-bottom: 1px solid rgba(0, 150, 199, 0.3);
+		padding-bottom: 10px;
+		display: inline-block;
+		font-weight: 900;
+		text-shadow: 0 0 5px var(--ice-cyan);
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+	<div class="profile-header-wrapper">
+		<h1 class="team-name" id="team-id" team-id="{{ team.id }}">{{ team.name }}</h1>
+
+		<div class="mb-3">
+			{% if team.oauth_id %}
+			<a href="https://majorleaguecyber.org/t/{{ team.name }}">
+				<span class="badge badge-primary">OFFICIAL</span>
+			</a>
+			{% endif %}
+
+			{% if team.affiliation %}
+			<span class="badge badge-primary">{{ team.affiliation }}</span>
+			{% endif %}
+
+			{% if team.country %}
+			<span class="badge badge-primary">
+				<i class="flag-{{ team.country.lower() }}"></i>
+				{{ lookup_country_code(team.country) }}
+			</span>
+			{% endif %}
+		</div>
+
+		{% for field in team.fields %}
+		<h5 class="d-inline-block text-white mx-2"
+			style="font-family: 'JetBrains Mono'; font-weight: bold; text-shadow: 0 0 5px #000;">
+			{{ field.name }}: <span style="color: var(--ice-cyan);">{{ field.value }}</span>
+		</h5>
+		{% endfor %}
+
+		<div class="stats-row">
+			{% if scores_visible() %}
+			{% if place %}
+			<div class="stat-box">
+				<div class="stat-value">{{ place }}</div>
+				<div class="stat-label">RANKING</div>
+			</div>
+			{% endif %}
+			{% if score %}
+			<div class="stat-box">
+				<div class="stat-value">{{ score }}</div>
+				<div class="stat-label">POINTS</div>
+			</div>
+			{% endif %}
+			{% endif %}
+		</div>
+
+		<div class="pt-3">
+			{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+			<a href="{{ team.website }}" target="_blank" style="color: #fff;" rel="noopener">
+				<i class="fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip" title="{{ team.website }}"
+					style="filter: drop-shadow(0 0 5px var(--ice-cyan));"></i>
+			</a>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+<div class="container">
+	{% include "components/errors.html" %}
+
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="section-title">// MEMBERS //</h3>
+		<table class="table">
+			<thead>
+				<tr>
+					<td><b>USER NAME</b></td>
+					<td><b>SCORE</b></td>
+				</tr>
+			</thead>
+			<tbody>
+				{% for member in team.members %}
+				<tr>
+					<td>
+						<a href="{{ url_for('users.public', user_id=member.id) }}"
+							style="font-weight: bold; font-size: 1.1rem;">
+							{{ member.name }}
+						</a>
+					</td>
+					<td>{{ member.score }} PTS</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% if solves or awards %}
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="section-title">// TACTICAL ANALYSIS //</h3>
+
+		<div class="row">
+			<div class="col-md-6 d-none d-md-block d-lg-block">
+				<div id="keys-pie-graph" class="d-flex align-items-center" style="min-height: 350px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6 d-none d-md-block d-lg-block">
+				<div id="categories-pie-graph" class="d-flex align-items-center" style="min-height: 350px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 d-none d-md-block d-lg-block mt-4">
+				<div id="score-graph" class="w-100 d-flex align-items-center" style="min-height: 400px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	{% if awards %}
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="section-title">// MEMBERS //</h3>
+		<div class="row">
+			{% for award in awards %}
+			<div class="col-md-3 col-sm-6 mb-3">
+				<div class="text-center p-3"
+					style="background: var(--ice-solid); border-radius: 6px; border: 1px solid var(--ice-blue);">
+					<i class="award-icon award-{{ award.icon }} fa-3x mb-2"
+						style="color: #fbbf24; filter: drop-shadow(0 0 5px #fbbf24);"></i>
+					<h5 class="font-weight-bold">{{ award.name }}</h5>
+					{% if award.category %}<p class="small text-muted mb-0">{{ award.category }}</p>{% endif %}
+					{% if award.description %}<p class="small text-muted mb-0">{{ award.description }}</p>{% endif %}
+					<p class="font-weight-bold text-info mb-0">{{ award.value }}</p>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="section-title">// SOLVES //</h3>
+		{% if solves %}
+		<table class="table">
+			<thead>
+				<tr>
+					<td><b>Challenge</b></td>
+					<td class="d-none d-md-block d-lg-block"><b>Category</b></td>
+					<td><b>Value</b></td>
+					<td><b>Timestamp</b></td>
+				</tr>
+			</thead>
+			<tbody>
+				{% for solve in solves %}
+				<tr>
+					<td>
+						<a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}"
+							style="font-weight: bold;">
+							{{ solve.challenge.name }}
+						</a>
+					</td>
+					<td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
+					<td>{{ solve.challenge.value }}</td>
+					<td class="solve-time">
+						<span data-time="{{ solve.date | isoformat }}"
+							style="font-family: 'JetBrains Mono'; color: #004e66;">{{ solve.date }}</span>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		{% else %}
+		<div class="text-center p-5">
+			<h4 class="text-muted" style="font-family: 'JetBrains Mono'; opacity: 0.7;">NO SOLVES YET </h4>
+		</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+	var stats_data = {{ {
+		'type': 'team',
+		'id': team.id,
+		'name': team.name,
+		'account_id': team.id,
+	} | tojson }};
+</script>
+<script defer src="{{ url_for('views.themes', path='js/echarts.bundle.js') }}"></script>
+{% if solves or awards %}
+<script defer src="{{ url_for('views.themes', path='js/graphs.js') }}"></script>
+<script defer src="{{ url_for('views.themes', path='js/pages/stats.js') }}"></script>
+{% endif %}
+{% endblock %}
+
+{% block entrypoint %}
+{% if solves or awards %}
+<script defer src="{{ url_for('views.themes', path='js/pages/stats.js') }}"></script>
+{% endif %}
+{% endblock %}

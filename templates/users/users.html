@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. JUMBOTRON === */
+	.jumbotron {
+		background: transparent !important;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.jumbotron h1 {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 4px;
+		text-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 2. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-bottom: 50px;
+	}
+
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 3. SEARCH FORM STYLING === */
+	.form-control,
+	.custom-select {
+		background-color: rgba(255, 255, 255, 0.7) !important;
+		border: 2px solid var(--ice-blue) !important;
+		color: var(--ice-dark) !important;
+		font-family: 'JetBrains Mono', monospace;
+		font-weight: 700;
+		border-radius: 4px;
+		height: calc(2.25rem + 10px) !important;
+	}
+
+	/* Custom Arrow cho Select */
+	select.form-control,
+	.custom-select {
+		cursor: pointer;
+		appearance: none;
+		-webkit-appearance: none;
+		-moz-appearance: none;
+		background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%23002838' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e") !important;
+		background-repeat: no-repeat !important;
+		background-position: right 1rem center !important;
+		background-size: 16px 12px !important;
+		padding-right: 2.5rem !important;
+	}
+
+	.form-control:focus,
+	.custom-select:focus {
+		background-color: #fff !important;
+		border-color: var(--ice-cyan) !important;
+		box-shadow: 0 0 15px var(--ice-cyan) !important;
+	}
+
+	.btn-primary {
+		background-color: var(--ice-blue) !important;
+		border: 1px solid var(--ice-cyan) !important;
+		color: #fff !important;
+		box-shadow: 0 4px 0 rgba(0, 40, 56, 0.3);
+		transition: all 0.2s;
+		height: calc(2.25rem + 10px);
+		font-family: 'Orbitron';
+		font-weight: bold;
+	}
+
+	.btn-primary:hover {
+		background-color: var(--ice-cyan) !important;
+		color: #002838 !important;
+		transform: translateY(-2px);
+		box-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 4. TABLE STYLING === */
+	.table {
+		color: var(--ice-dark);
+		border-collapse: separate;
+		border-spacing: 0 8px;
+	}
+
+	.table thead td {
+		font-family: 'Orbitron';
+		font-weight: 800;
+		color: #fff;
+		text-transform: uppercase;
+		border: none;
+		border-bottom: 2px solid var(--ice-cyan);
+		padding: 15px;
+		text-shadow: 0 0 5px var(--ice-blue);
+	}
+
+	.table tbody tr {
+		background-color: var(--ice-solid);
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+		transition: all 0.3s ease;
+		border-radius: 6px;
+	}
+
+	.table tbody tr td:first-child {
+		border-top-left-radius: 6px;
+		border-bottom-left-radius: 6px;
+	}
+
+	.table tbody tr td:last-child {
+		border-top-right-radius: 6px;
+		border-bottom-right-radius: 6px;
+	}
+
+	.table td {
+		font-family: 'JetBrains Mono';
+		font-weight: 600;
+		border: none;
+		padding: 15px;
+		vertical-align: middle;
+	}
+
+	.table tbody tr:hover {
+		transform: scale(1.01) translateY(-2px);
+		background-color: #fff !important;
+		box-shadow: 0 5px 20px rgba(0, 234, 255, 0.3);
+		z-index: 10;
+	}
+
+	.table a {
+		color: var(--ice-dark);
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+
+	.table a:hover {
+		color: var(--ice-blue);
+		text-shadow: 0 0 5px var(--ice-cyan);
+	}
+
+	.badge-primary {
+		background: transparent;
+		color: var(--ice-blue);
+		border: 1px solid var(--ice-blue);
+		font-family: 'Orbitron';
+		font-size: 0.6em;
+		padding: 2px 5px;
+	}
+
+	/* === 5. PAGINATION === */
+	.page-select {
+		background: rgba(255, 255, 255, 0.8);
+		border: 2px solid var(--ice-blue);
+		color: var(--ice-dark);
+		font-family: 'JetBrains Mono';
+		padding: 5px 10px;
+		border-radius: 4px;
+		font-weight: bold;
+		outline: none;
+		cursor: pointer;
+	}
+
+	.pagination-link {
+		display: inline-block;
+		padding: 5px 15px;
+		background: var(--ice-blue);
+		color: #fff;
+		border-radius: 4px;
+		text-decoration: none;
+		font-family: 'Orbitron';
+		font-size: 0.8rem;
+		margin: 0 5px;
+		transition: all 0.2s;
+	}
+
+	.pagination-link:hover {
+		background: var(--ice-cyan);
+		color: #000;
+		text-decoration: none;
+		box-shadow: 0 0 10px var(--ice-cyan);
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>// USERS //</h1>
+	</div>
+</div>
+
+<div class="container">
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<div class="row">
+			<div class="col-md-12">
+				{% if q and field %}
+				<div class="alert alert-info text-center"
+					style="background: rgba(255,255,255,0.8); border: 1px solid var(--ice-cyan); color: var(--ice-dark); font-family: 'JetBrains Mono';">
+					Searching for users with <strong>{{ field }}</strong> matching <strong>{{ q }}</strong>
+					<br>
+					<small>Page {{ users.page }} of {{ users.total }} results</small>
+				</div>
+				{% endif %}
+
+				{% with form = Forms.users.PublicUserSearchForm(field=field, q=q) %}
+				<form method="GET" class="form-inline mb-4">
+					<div class="form-group col-md-2 p-1">
+						{{ form.field(class="form-control custom-select w-100") }}
+					</div>
+					<div class="form-group col-md-8 p-1">
+						{{ form.q(class="form-control w-100", placeholder="Search for matching users...") }}
+					</div>
+					<div class="form-group col-md-2 p-1">
+						<button type="submit" class="btn btn-primary w-100">
+							<i class="fas fa-search" aria-hidden="true"></i> SEARCH
+						</button>
+					</div>
+				</form>
+				{% endwith %}
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-12">
+				<table class="table">
+					<thead>
+						<tr>
+							<td><b>User Profile</b></td>
+							<td class="text-center"><b>Web</b></td>
+							<td class="d-none d-md-table-cell d-lg-table-cell"><b>Affiliation</b></td>
+							<td class="d-none d-md-table-cell d-lg-table-cell text-center"><b>Region</b></td>
+						</tr>
+					</thead>
+					<tbody>
+						{% for user in users.items %}
+						<tr>
+							<td>
+								{% if scores_visible() %}
+								<a href="{{ url_for('users.public', user_id=user.id) }}"
+									style="font-weight: 800; font-size: 1.1rem;">
+									{{ user.name | truncate(50) }}
+								</a>
+								{% else %}
+								<span style="font-weight: 800; font-size: 1.1rem;">{{ user.name | truncate(50) }}</span>
+								{% endif %}
+
+								{% if user.oauth_id %}
+								<a href="https://majorleaguecyber.org/u/{{ user.name }}" style="margin-left: 5px;">
+									<span class="badge badge-primary">OFFICIAL</span>
+								</a>
+								{% endif %}
+							</td>
+							<td class="text-center">
+								{% if user.website and (user.website.startswith('http://') or user.website.startswith('https://')) %}
+								<a href="{{ user.website }}" target="_blank" rel="noopener" class="text-info">
+									<i class="fas fa-globe" data-toggle="tooltip" data-placement="top"
+										title="{{ user.website }}"></i>
+								</a>
+								{% endif %}
+							</td>
+							<td class="d-none d-md-table-cell d-lg-table-cell">
+								{% if user.affiliation %}
+								<span class="text-muted" style="color: #004e66 !important;">
+									<i class="fas fa-building mr-1"></i>
+									{% if user.affiliation | length > 50 %}
+									<span data-toggle="tooltip" data-placement="top" title="{{ user.affiliation }}">
+										{{ user.affiliation | truncate(50) }}
+									</span>
+									{% else %}
+									{{ user.affiliation }}
+									{% endif %}
+								</span>
+								{% endif %}
+							</td>
+							<td class="d-none d-md-table-cell d-lg-table-cell text-center">
+								{% if user.country %}
+								<i class="flag-{{ user.country.lower() }}"></i>
+								{% endif %}
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		{% if users.pages > 1 %}
+		<div class="row mt-4">
+			<div class="col-md-12 text-center"
+				style="font-family: 'JetBrains Mono'; font-weight: bold; color: var(--ice-dark);">
+				<div class="d-flex justify-content-center align-items-center">
+					{% if users.page != 1 %}
+					<a href="{{ prev_page }}" class="pagination-link">&lt; PREV</a>
+					{% endif %}
+
+					<span class="mx-3">
+						PAGE
+						<select class="page-select mx-1"
+							onchange="this.options[this.selectedIndex].value && (window.location = this.options[this.selectedIndex].value);">
+							{% for page in range(1, users.pages + 1) %}
+							<option value="{{ url_for(request.endpoint, page=page, q=q, field=field) }}"
+								{% if users.page == page %}selected{% endif %}>
+								{{ page }}
+							</option>
+							{% endfor %}
+						</select>
+						OF {{ users.pages }}
+					</span>
+
+					{% if users.next_num %}
+					<a href="{{ next_page }}" class="pagination-link">NEXT &gt;</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		{% endif %}
+
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

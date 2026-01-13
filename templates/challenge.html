@@ -1,0 +1,661 @@
+<div class="modal-dialog" role="document">
+	<div class="modal-content tactical-modal-content">
+
+		<div class="hud-corner corner-tl"></div>
+		<div class="hud-corner corner-tr"></div>
+		<div class="hud-corner corner-bl"></div>
+		<div class="hud-corner corner-br"></div>
+
+		<div class="modal-body">
+			<button type="button" class="close hud-close" data-dismiss="modal" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+
+			<ul class="nav nav-tabs hud-tabs">
+				<li class="nav-item">
+					<a class="nav-link active" href="#challenge" data-bs-toggle="tab">CHALLENGE</a>
+				</li>
+				{% block solves %}
+				<li class="nav-item">
+					<a class="nav-link challenge-solves" href="#solves" data-bs-toggle="tab">
+						{% if solves != None %}
+						{{ solves }} {% if solves > 1 %}SOLVES{% else %}SOLVE{% endif %}
+						{% endif %}
+					</a>
+				</li>
+				{% endblock %}
+			</ul>
+
+			<div role="tabpanel">
+				<div class="tab-content">
+					<div role="tabpanel" class="tab-pane fade show active" id="challenge">
+						<div class="challenge-container">
+							<h2 class='challenge-name text-center pt-3'>{{ challenge.name }}</h2>
+							<h3 class="challenge-value text-center">{{ challenge.value }} PTS</h3>
+
+							<div class="challenge-tags text-center">
+								{% block tags %}
+								{% for tag in tags %}
+								<span class='badge hud-badge challenge-tag'>{{ tag }}</span>
+								{% endfor %}
+								{% endblock %}
+							</div>
+
+							<span
+								class="challenge-desc">{% block description %}{{ challenge.html }}{% endblock %}</span>
+
+							{% if challenge.connection_info %}
+							<div class="row challenge-files pb-1 mt-3">
+								<div class="col-md-12">
+									<strong class="conn-title"><i class="fas fa-network-wired"></i> CONNECTION
+										INFO:</strong>
+								</div>
+							</div>
+
+							<div class="row challenge-files text-center pb-3">
+								<div class="col-md-12 file-button-wrapper d-block">
+									{% set conn = challenge.connection_info %}
+									{% if conn.startswith("http") %}
+									<a class="btn hud-btn-small mb-1 d-inline-block px-2 w-100 text-truncate"
+										href="{{ conn }}" target="_blank">
+										<i class="fas fa-external-link-alt"></i> {{ conn }}
+									</a>
+									{% else %}
+									<div class="btn hud-btn-small mb-1 d-inline-block px-2 w-100 text-truncate conn-copy"
+										data-conn="{{ conn }}">
+										<i class="fas fa-copy"></i> {{ conn }}
+									</div>
+									{% endif %}
+								</div>
+							</div>
+							{% endif %}
+
+							<div class="challenge-hints hint-row row mt-2">
+								{% for hint in hints %}
+								<div class='col-md-12 hint-button-wrapper text-center mb-2'>
+									<a class="btn hud-btn-secondary btn-block load-hint" href="javascript:;"
+										data-hint-id="{{ hint.id }}">
+										{% if hint.content %}
+										<small><i class="fas fa-lightbulb"></i> REVIEW HINT</small>
+										{% else %}
+										{% if hint.cost %}
+										<small><i class="fas fa-lock"></i> UNLOCK HINT (-{{ hint.cost }} PTS)</small>
+										{% else %}
+										<small><i class="fas fa-lightbulb"></i> VIEW HINT</small>
+										{% endif %}
+										{% endif %}
+									</a>
+								</div>
+								{% endfor %}
+							</div>
+
+							{% if files %}
+							<div class="row challenge-files pb-1 mt-2">
+								<div class="col-md-12">
+									<strong class="section-title"><i class="fas fa-paperclip"></i> ATTACHMENTS:</strong>
+								</div>
+							</div>
+
+							<div class="row challenge-files text-center pb-3">
+								{% for file in files %}
+								<div class="col-md-4 col-sm-4 col-xs-12 file-button-wrapper d-block">
+									<a class="btn hud-btn-file mb-1 d-inline-block px-2 w-100 text-truncate"
+										href="{{ file }}">
+										<i class="fas fa-download"></i>
+										<small>
+											{% set segments = file.split('/') %}
+											{% set file = segments | last %}
+											{% set token = file.split('?') | last %}
+											{% if token %}
+											{{ file | replace("?" + token, "") }}
+											{% else %}
+											{{ file }}
+											{% endif %}
+										</small>
+									</a>
+								</div>
+								{% endfor %}
+							</div>
+							{% endif %}
+
+							{% if max_attempts > 0 %}
+							<div class="row text-center mt-2">
+								<div class="col-md-12">
+									<p class="attempt-badge">{{ attempts }} / {{ max_attempts }} ATTEMPTS</p>
+								</div>
+							</div>
+							{% endif %}
+
+							<div class="row challenge-files pb-1 mt-3">
+								<div class="col-md-12">
+									<strong class="section-title"><i class="fas fa-flag"></i> SUBMIT FLAG:</strong>
+								</div>
+							</div>
+
+							<div class="submit-row mt-2">
+								<input id="challenge-id" class="challenge-id" type="hidden" value="{{ challenge.id }}">
+								<div class="d-flex w-100 align-items-stretch">
+									<input id="challenge-input" class="challenge-input hud-input flex-grow-1 me-2"
+										type="text" name="answer" placeholder="MSEC{FLAG_HERE}">
+									<button id="challenge-submit" class="challenge-submit hud-btn-primary"
+										type="button">
+										SUBMIT <i class="fas fa-chevron-right"></i>
+									</button>
+								</div>
+							</div>
+
+							<div class="row notification-row">
+								<div class="col-md-12">
+									<div id="hud-gif-container" class="text-center mb-2" style="display: none;">
+										<div class="gif-frame">
+											<img id="hud-gif-image" src="" alt="Status Feed">
+											<div class="scanlines"></div>
+										</div>
+									</div>
+
+									<div id="result-notification" class="alert w-100" role="alert">
+										<strong id="result-message"></strong>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<div role="tabpanel" class="tab-pane fade" id="solves">
+						<div class="row">
+							<div class="col-md-12">
+								<table class="table hud-table text-center">
+									<thead>
+										<tr>
+											<td><b>OPERATOR</b></td>
+											<td><b>TIMESTAMP</b></td>
+										</tr>
+									</thead>
+									<tbody id="challenge-solves-names">
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		/* Import Fonts */
+		@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+		:root {
+			--hud-primary: #0284c7;
+			/* Blue Dark */
+			--hud-secondary: #0ea5e9;
+			/* Cyan */
+			--hud-bg-glass: rgba(255, 255, 255, 0.9);
+			--hud-text: #0f172a;
+			--hud-border: rgba(14, 165, 233, 0.5);
+			--hud-shadow: 0 4px 15px rgba(2, 132, 199, 0.2);
+		}
+
+		/* === MODAL STRUCTURE === */
+		.modal-dialog {
+			max-width: 750px;
+			margin: 3rem auto;
+		}
+
+		.tactical-modal-content {
+			background: var(--hud-bg-glass);
+			backdrop-filter: blur(15px);
+			-webkit-backdrop-filter: blur(15px);
+			border: 1px solid var(--hud-border);
+			border-radius: 4px;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+			padding: 25px;
+			position: relative;
+			font-family: 'JetBrains Mono', monospace;
+			color: var(--hud-text);
+		}
+
+		/* Corners */
+		.hud-corner {
+			position: absolute;
+			width: 20px;
+			height: 20px;
+			border-color: var(--hud-secondary);
+			border-style: solid;
+			pointer-events: none;
+			z-index: 10;
+		}
+
+		.corner-tl {
+			top: -1px;
+			left: -1px;
+			border-width: 3px 0 0 3px;
+		}
+
+		.corner-tr {
+			top: -1px;
+			right: -1px;
+			border-width: 3px 3px 0 0;
+		}
+
+		.corner-bl {
+			bottom: -1px;
+			left: -1px;
+			border-width: 0 0 3px 3px;
+		}
+
+		.corner-br {
+			bottom: -1px;
+			right: -1px;
+			border-width: 0 3px 3px 0;
+		}
+
+		.hud-close span {
+			color: var(--hud-primary);
+			font-size: 2rem;
+			line-height: 0.8;
+		}
+
+		.hud-close:hover span {
+			color: #ef4444;
+		}
+
+		/* Tabs */
+		.hud-tabs {
+			border-bottom: 2px solid var(--hud-border);
+			margin-bottom: 20px;
+		}
+
+		.hud-tabs .nav-link {
+			border: none;
+			border-bottom: 3px solid transparent;
+			color: #64748b;
+			font-family: 'Orbitron', sans-serif;
+			font-weight: 700;
+			letter-spacing: 1px;
+			border-radius: 0;
+			padding: 10px 20px;
+			background: transparent;
+		}
+
+		.hud-tabs .nav-link:hover {
+			color: var(--hud-secondary);
+		}
+
+		.hud-tabs .nav-link.active {
+			color: var(--hud-primary);
+			background: rgba(14, 165, 233, 0.1);
+			border-bottom-color: var(--hud-primary);
+		}
+
+		/* Typography */
+		.challenge-name {
+			font-family: 'Orbitron', sans-serif;
+			font-weight: 800;
+			color: var(--hud-primary);
+			font-size: 2rem;
+			margin-bottom: 5px;
+			text-transform: uppercase;
+		}
+
+		.challenge-value {
+			font-family: 'Orbitron', sans-serif;
+			font-weight: 700;
+			color: #d97706;
+			font-size: 1.2rem;
+			margin-bottom: 20px;
+		}
+
+		.hud-badge {
+			background: rgba(14, 165, 233, 0.1);
+			color: var(--hud-primary);
+			border: 1px solid var(--hud-border);
+			padding: 5px 10px;
+			border-radius: 0;
+			font-size: 0.8rem;
+			margin: 0 2px;
+		}
+
+		.challenge-desc {
+			display: block;
+			background: rgba(255, 255, 255, 0.6);
+			border-left: 3px solid var(--hud-secondary);
+			padding: 15px;
+			margin: 20px 0;
+			font-size: 0.95rem;
+			line-height: 1.6;
+		}
+
+		.conn-title,
+		.section-title {
+			font-size: 0.8rem;
+			color: #64748b;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			font-weight: 700;
+		}
+
+		/* Common Buttons */
+		.hud-btn-small,
+		.hud-btn-file,
+		.hud-btn-secondary {
+			border: 1px solid var(--hud-border);
+			background: rgba(255, 255, 255, 0.8);
+			color: var(--hud-text);
+			border-radius: 0;
+			font-weight: 600;
+			transition: all 0.2s;
+			clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+		}
+
+		.hud-btn-small:hover,
+		.hud-btn-file:hover,
+		.hud-btn-secondary:hover {
+			background: var(--hud-secondary);
+			color: white;
+			border-color: var(--hud-secondary);
+		}
+
+		/* === SUBMIT FORM STYLING === */
+		.submit-row {
+			margin-top: 10px;
+			padding: 0 15px;
+		}
+
+		.me-2 {
+			margin-right: 0.5rem !important;
+		}
+
+		.hud-input {
+			height: 50px;
+			border: 1px solid var(--hud-border);
+			background: rgba(255, 255, 255, 0.8);
+			color: var(--hud-text);
+			border-radius: 0;
+			padding: 0 20px;
+			font-family: 'JetBrains Mono', monospace;
+			font-weight: 600;
+			clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+			transition: all 0.2s;
+		}
+
+		.hud-input::placeholder {
+			color: #64748b;
+			opacity: 0.7;
+		}
+
+		.hud-input:focus {
+			border-color: var(--hud-primary);
+			background: #fff;
+			outline: none;
+			box-shadow: 0 0 15px rgba(2, 132, 199, 0.2);
+			position: relative;
+			z-index: 2;
+		}
+
+		.hud-btn-primary {
+			height: 50px;
+			background: var(--hud-primary);
+			color: white;
+			border: 1px solid var(--hud-primary);
+			border-radius: 0;
+			padding: 0 25px;
+			font-family: 'Orbitron', sans-serif;
+			font-weight: 700;
+			clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+			transition: 0.3s;
+			white-space: nowrap;
+			cursor: pointer;
+		}
+
+		.hud-btn-primary:hover {
+			background: var(--hud-secondary);
+			border-color: var(--hud-secondary);
+			transform: translateY(-2px);
+		}
+
+		/* === NOTIFICATION & GIF HUD === */
+		.notification-row {
+			margin-top: 15px;
+			display: none;
+		}
+
+		#hud-gif-container {
+			position: relative;
+			margin-top: 15px;
+			animation: slideDown 0.3s ease-out;
+		}
+
+		.gif-frame {
+			display: inline-block;
+			position: relative;
+			padding: 4px;
+			border: 2px solid #ccc;
+			background: #000;
+			border-radius: 4px;
+			box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+		}
+
+		.gif-frame.correct {
+			border-color: #22c55e;
+			box-shadow: 0 0 15px #22c55e;
+		}
+
+		.gif-frame.error {
+			border-color: #ef4444;
+			box-shadow: 0 0 15px #ef4444;
+		}
+
+		.gif-frame.info {
+			border-color: #eab308;
+			box-shadow: 0 0 15px #eab308;
+		}
+
+		#hud-gif-image {
+			max-height: 300px;
+			max-width: 100%;
+			width: auto;
+			display: block;
+			opacity: 0.9;
+		}
+
+		.scanlines {
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+			background-size: 100% 2px, 3px 100%;
+			pointer-events: none;
+			z-index: 2;
+		}
+
+		#result-notification {
+			border-radius: 4px;
+			border-left: 4px solid;
+			text-align: left;
+			padding: 15px;
+			margin-top: 10px;
+			display: none;
+			font-family: 'JetBrains Mono', monospace;
+			font-weight: 700;
+		}
+
+		#result-notification:empty {
+			display: none !important;
+		}
+
+		#result-notification.success {
+			display: block;
+			background: #dcfce7;
+			border-color: #22c55e;
+			color: #14532d;
+		}
+
+		#result-notification.error {
+			display: block;
+			background: #fee2e2;
+			border-color: #ef4444;
+			color: #7f1d1d;
+		}
+
+		#result-notification.info {
+			display: block;
+			background: #fef9c3;
+			border-color: #eab308;
+			color: #713f12;
+		}
+
+		@keyframes slideDown {
+			from {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* Others */
+		.hud-table thead {
+			background: rgba(14, 165, 233, 0.1);
+			color: var(--hud-primary);
+			font-family: 'Orbitron', sans-serif;
+		}
+
+		.attempt-badge {
+			font-size: 0.8rem;
+			color: #64748b;
+			font-weight: bold;
+			letter-spacing: 1px;
+		}
+
+		.conn-copy.copied {
+			background: #22c55e !important;
+			color: white !important;
+			border-color: #22c55e !important;
+		}
+	</style>
+
+	<script>
+		(function () {
+			if (!window.__CTFGif) window.__CTFGif = { timer: null };
+
+			// === ĐƯỜNG DẪN ẢNH ĐÚNG ===
+			const GIF_POOL = {
+				correct: ["/themes/CTFd-xmas-theme/static/gif/correct.gif"],
+				already: ["/themes/CTFd-xmas-theme/static/gif/already.gif"],
+				wrong: ["/themes/CTFd-xmas-theme/static/gif/wrong.gif"]
+			};
+
+			function pickRandomGif(type) {
+				const list = GIF_POOL[type] || GIF_POOL.wrong;
+				return list[Math.floor(Math.random() * list.length)];
+			}
+
+			function showHudGif(type) {
+				const container = document.getElementById("hud-gif-container");
+				const frame = container.querySelector(".gif-frame");
+				const img = document.getElementById("hud-gif-image");
+
+				if (!container || !img) return;
+
+				// 1. Reset timer nếu đang chạy (người dùng spam nút)
+				if (window.__CTFGif.timer) {
+					clearTimeout(window.__CTFGif.timer);
+					window.__CTFGif.timer = null;
+				}
+
+				// 2. Hiển thị GIF
+				img.src = pickRandomGif(type);
+				frame.className = "gif-frame " + type;
+				container.style.display = "block";
+
+				// 3. Đặt hẹn giờ tự tắt sau 3 giây (3000ms)
+				window.__CTFGif.timer = setTimeout(() => {
+					container.style.display = 'none';
+					window.__CTFGif.timer = null;
+				}, 3000);
+			}
+
+			function attachObserver(modal) {
+				const result = modal.querySelector("#result-message");
+				const notificationRow = modal.querySelector(".notification-row");
+				const notificationAlert = modal.querySelector("#result-notification");
+				const gifContainer = modal.querySelector("#hud-gif-container");
+
+				if (!result || result.dataset.observing) return;
+				result.dataset.observing = "true";
+
+				const observer = new MutationObserver(() => {
+					const text = result.innerText.trim();
+
+					if (!text) {
+						if (notificationRow) notificationRow.style.display = 'none';
+						if (notificationAlert) {
+							notificationAlert.style.display = 'none';
+							notificationAlert.className = "alert w-100";
+						}
+						if (gifContainer) gifContainer.style.display = 'none';
+						return;
+					}
+
+					if (notificationRow) notificationRow.style.display = 'block';
+
+					if (text === "Correct" || text.includes("Success")) {
+						notificationAlert.className = "alert w-100 success";
+						showHudGif("correct");
+					} else if (text.includes("already solved")) {
+						notificationAlert.className = "alert w-100 info";
+						showHudGif("already");
+					} else {
+						notificationAlert.className = "alert w-100 error";
+						showHudGif("wrong");
+					}
+				});
+				observer.observe(result, { childList: true, subtree: true });
+			}
+
+			function scanModal() {
+				const modal = document.querySelector(".modal.show");
+				if (!modal) return;
+				attachObserver(modal);
+			}
+
+			document.addEventListener("click", scanModal);
+			document.addEventListener("shown.bs.modal", scanModal);
+			document.addEventListener("hidden.bs.modal", () => {
+				const notificationRow = document.querySelector(".notification-row");
+				if (notificationRow) notificationRow.style.display = 'none';
+			});
+		})();
+
+		// Copy Logic
+		document.addEventListener("click", function (e) {
+			const btn = e.target.closest(".conn-copy");
+			if (!btn) return;
+			const text = btn.dataset.conn;
+			navigator.clipboard.writeText(text).then(() => {
+				btn.classList.add("copied");
+				const icon = btn.querySelector("i");
+				const oldClass = icon.className;
+				icon.className = "fas fa-check";
+				setTimeout(() => { btn.classList.remove("copied"); icon.className = oldClass; }, 1000);
+			});
+		});
+
+		// Tab Logic
+		document.querySelectorAll('.nav-tabs .nav-link').forEach(link => {
+			link.addEventListener('click', e => {
+				e.preventDefault();
+				const targetId = link.getAttribute('href').replace('#', '');
+				document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('show', 'active'));
+				document.querySelectorAll('.nav-tabs .nav-link').forEach(l => l.classList.remove('active'));
+				document.getElementById(targetId).classList.add('show', 'active');
+				link.classList.add('active');
+			});
+		});
+	</script>
+</div>

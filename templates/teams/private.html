@@ -1,0 +1,625 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+		--modal-bg: rgba(0, 40, 56, 0.95);
+	}
+
+	/* === 1. GLOBAL TEXT === */
+	h1,
+	h2,
+	h3,
+	.modal-title {
+		font-family: 'Orbitron', sans-serif;
+		text-transform: uppercase;
+	}
+
+	body {
+		font-family: 'JetBrains Mono', monospace;
+	}
+
+	/* === 2. MODALS (HOLOGRAM STYLE) === */
+	.modal-content {
+		background-color: var(--modal-bg);
+		border: 2px solid var(--ice-cyan);
+		color: #fff;
+		box-shadow: 0 0 30px rgba(0, 234, 255, 0.2);
+	}
+
+	.modal-header {
+		border-bottom: 1px solid var(--ice-blue);
+	}
+
+	.modal-title {
+		color: var(--ice-cyan);
+		text-shadow: 0 0 10px var(--ice-cyan);
+	}
+
+	.close {
+		color: #fff;
+		text-shadow: 0 0 5px #fff;
+		opacity: 1;
+	}
+
+	.close:hover {
+		color: var(--ice-cyan);
+	}
+
+	/* Form Inputs trong Modal */
+	.form-control,
+	.custom-select {
+		background: rgba(255, 255, 255, 0.1) !important;
+		border: 1px solid var(--ice-blue) !important;
+		color: #fff !important;
+	}
+
+	.form-control:focus {
+		background: rgba(255, 255, 255, 0.2) !important;
+		border-color: var(--ice-cyan) !important;
+		box-shadow: 0 0 10px var(--ice-cyan) !important;
+	}
+
+	.text-muted {
+		color: #88ccff !important;
+		font-size: 0.8rem;
+	}
+
+	/* === 3. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-bottom: 40px;
+	}
+
+	/* Corners */
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 4. TEAM HEADER (JUMBOTRON REPLACEMENT) === */
+	.team-header-wrapper {
+		text-align: center;
+		margin-bottom: 40px;
+		margin-top: 20px;
+	}
+
+	.team-name {
+		font-size: 3.5rem;
+		font-weight: 900;
+		color: #fff;
+		text-shadow: 0 0 20px var(--ice-cyan);
+		margin-bottom: 10px;
+	}
+
+	.team-stats {
+		display: flex;
+		justify-content: center;
+		gap: 40px;
+		margin: 20px 0;
+	}
+
+	.stat-box {
+		text-align: center;
+		color: var(--ice-dark);
+		background: rgba(255, 255, 255, 0.6);
+		padding: 10px 20px;
+		border-radius: 8px;
+		border: 2px solid var(--ice-blue);
+	}
+
+	.stat-value {
+		font-family: 'Orbitron';
+		font-size: 2rem;
+		font-weight: bold;
+		color: var(--ice-blue);
+	}
+
+	.stat-label {
+		font-size: 0.8rem;
+		font-weight: bold;
+		text-transform: uppercase;
+	}
+
+	/* Action Icons */
+	.btn-fa {
+		color: var(--ice-dark);
+		transition: all 0.2s;
+		cursor: pointer;
+		filter: drop-shadow(0 0 2px #fff);
+	}
+
+	.btn-fa:hover {
+		color: var(--ice-cyan);
+		transform: scale(1.2);
+		filter: drop-shadow(0 0 10px var(--ice-blue));
+	}
+
+	.fa-disabled {
+		opacity: 0.3;
+		cursor: not-allowed;
+	}
+
+	/* === 5. TABLES (CARD STYLE) === */
+	.table {
+		color: var(--ice-dark);
+		border-collapse: separate;
+		border-spacing: 0 8px;
+	}
+
+	.table thead td {
+		font-family: 'Orbitron';
+		font-weight: 800;
+		color: #fff;
+		text-transform: uppercase;
+		border: none;
+		border-bottom: 2px solid var(--ice-cyan);
+		padding: 15px;
+		text-shadow: 0 0 5px var(--ice-blue);
+	}
+
+	.table tbody tr {
+		background-color: var(--ice-solid);
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+		transition: all 0.3s ease;
+		border-radius: 6px;
+	}
+
+	.table tbody tr td:first-child {
+		border-top-left-radius: 6px;
+		border-bottom-left-radius: 6px;
+	}
+
+	.table tbody tr td:last-child {
+		border-top-right-radius: 6px;
+		border-bottom-right-radius: 6px;
+	}
+
+	.table td {
+		border: none;
+		padding: 15px;
+		vertical-align: middle;
+		font-weight: 600;
+	}
+
+	.table tbody tr:hover {
+		transform: scale(1.01) translateY(-2px);
+		background-color: #fff !important;
+		box-shadow: 0 5px 20px rgba(0, 234, 255, 0.3);
+	}
+
+	.table a {
+		color: var(--ice-dark);
+		text-decoration: none;
+	}
+
+	.table a:hover {
+		color: var(--ice-blue);
+		text-shadow: 0 0 5px var(--ice-cyan);
+	}
+
+	/* Badge */
+	.badge-primary {
+		background: transparent;
+		color: var(--ice-blue);
+		border: 1px solid var(--ice-blue);
+		font-family: 'Orbitron';
+		font-size: 0.6em;
+		padding: 4px 8px;
+	}
+
+	/* Charts */
+	#score-graph,
+	#keys-pie-graph,
+	#categories-pie-graph {
+		border-radius: 8px;
+		overflow: hidden;
+		background: rgba(255, 255, 255, 0.5);
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="team-edit-modal" class="modal fade">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2 class="modal-title w-100 text-center">EDIT TEAM PROFILE</h2>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				{% with form = Forms.teams.TeamSettingsForm(obj=team) %}
+				{% from "macros/forms.html" import render_extra_fields %}
+				<form id="team-info-form" method="POST">
+					<div class="form-group">
+						<b>{{ form.name.label }}</b>
+						{{ form.name(class="form-control") }}
+						<small class="form-text text-muted">{{ form.name.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.password.label }}</b>
+						{{ form.password(class="form-control") }}
+						<small class="form-text text-muted">{{ form.password.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.confirm.label }}</b>
+						{{ form.confirm(class="form-control") }}
+						<small class="form-text text-muted">{{ form.confirm.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.website.label }}</b>
+						{{ form.website(class="form-control") }}
+						<small class="form-text text-muted">{{ form.website.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.affiliation.label }}</b>
+						{{ form.affiliation(class="form-control") }}
+						<small class="form-text text-muted">{{ form.affiliation.description }}</small>
+					</div>
+					<div class="form-group">
+						<b>{{ form.country.label }}</b>
+						{{ form.country(class="form-control custom-select") }}
+						<small class="form-text text-muted">{{ form.country.description }}</small>
+					</div>
+					<hr style="border-color: var(--ice-blue);">
+					{{ render_extra_fields(form.extra) }}
+					<div id="results"></div>
+					{{ form.submit(class="btn btn-primary btn-block") }}
+				</form>
+				{% endwith %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="team-captain-modal" class="modal fade">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2 class="modal-title w-100 text-center">ASSIGN CAPTAIN</h2>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				{% with form = Forms.teams.TeamCaptainForm(captain_id=team.captain_id) %}
+				<form id="team-captain-form" method="POST">
+					<div class="form-group">
+						{{ form.captain_id.label }}
+						{% for member in team.members %}
+						{% set _ = form.captain_id.choices.append((member.id, member.name)) %}
+						{% endfor %}
+						{{ form.captain_id(class="form-control custom-select") }}
+					</div>
+					<div id="results"></div>
+					{{ form.submit(class="btn btn-primary btn-block") }}
+				</form>
+				{% endwith %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="team-invite-modal" class="modal fade">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2 class="modal-title w-100 text-center">INVITE OPERATIVES</h2>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				{% with form = Forms.teams.TeamInviteForm() %}
+				<form method="POST">
+					<div class="form-group">
+						<b>{{ form.link.label }}</b>
+						<div class="input-group mb-3">
+							{{ form.link(id="team-invite-link", class="form-control") }}
+							<div class="input-group-append">
+								<button id="team-invite-link-copy" class="btn btn-outline-light"
+									style="border-color: var(--ice-blue);" type="button">
+									<i class="fas fa-clipboard"></i>
+								</button>
+							</div>
+						</div>
+						<small class="form-text text-muted">Share this link to recruit members.</small>
+						<small class="form-text text-muted">Links expire after 24 hours.</small>
+					</div>
+				</form>
+				{% endwith %}
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="container">
+
+	<div class="team-header-wrapper">
+		<h1 class="team-name" id="team-id" team-id="{{ team.id }}">{{ team.name }}</h1>
+
+		<div class="mb-3">
+			{% if team.oauth_id %}
+			<a href="https://majorleaguecyber.org/t/{{ team.name }}">
+				<span class="badge badge-primary">OFFICIAL</span>
+			</a>
+			{% endif %}
+			{% if team.affiliation %}
+			<span class="badge badge-primary">{{ team.affiliation }}</span>
+			{% endif %}
+			{% if team.country %}
+			<span class="badge badge-primary">
+				<i class="flag-{{ team.country.lower() }}"></i>
+				{{ lookup_country_code(team.country) }}
+			</span>
+			{% endif %}
+		</div>
+
+		<div class="team-stats">
+			{% if scores_visible() %}
+			{% if place %}
+			<div class="stat-box">
+				<div class="stat-value">{{ place }}</div>
+				<div class="stat-label">RANK</div>
+			</div>
+			{% endif %}
+			{% if score %}
+			<div class="stat-box">
+				<div class="stat-value">{{ score }}</div>
+				<div class="stat-label">POINTS</div>
+			</div>
+			{% endif %}
+			{% endif %}
+		</div>
+
+		<div class="pt-2">
+			<a class="edit-team">
+				{% if team.captain_id == user.id %}
+				<i class="btn-fa fas fa-cogs fa-2x px-2" data-toggle="tooltip" title="Edit Team"></i>
+				<a class="edit-captain">
+					<i class="btn-fa fas fa-user-tag fa-2x px-2" data-toggle="tooltip" title="Choose Captain"></i>
+				</a>
+				<a class="invite-members">
+					<i class="btn-fa fas fa-ticket-alt fa-2x px-2" data-toggle="tooltip" title="Invite Users"></i>
+				</a>
+				<a class="disband-team">
+					<i class="btn-fa fas fa-trash-alt fa-2x px-2" data-toggle="tooltip" title="Disband Team"></i>
+				</a>
+				{% else %}
+				<i class="btn-fa fas fa-cogs fa-2x px-2 fa-disabled" data-toggle="tooltip" title="Captain Only"></i>
+				<i class="btn-fa fas fa-user-tag fa-2x px-2 fa-disabled" data-toggle="tooltip" title="Captain Only"></i>
+				<i class="btn-fa fas fa-ticket-alt fa-2x px-2" data-toggle="tooltip"
+					title="Request Invite (Captain Only)"></i>
+				<i class="btn-fa fas fa-trash-alt fa-2x px-2 fa-disabled" data-toggle="tooltip"
+					title="Captain Only"></i>
+				{% endif %}
+			</a>
+			{% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+			<a href="{{ team.website }}" target="_blank" rel="noopener">
+				<i class="btn-fa fas fa-external-link-alt fa-2x px-2" data-toggle="tooltip"
+					title="{{ team.website }}"></i>
+			</a>
+			{% endif %}
+		</div>
+	</div>
+
+	{% include "components/errors.html" %}
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="tactical-board-container">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				<h3 class="mb-3" style="color: var(--ice-blue);">// MEMBERS //</h3>
+				<table class="table">
+					<thead>
+						<tr>
+							<td><b>USERNAME</b></td>
+							<td><b>SCORE</b></td>
+						</tr>
+					</thead>
+					<tbody>
+						{% for member in team.members %}
+						<tr>
+							<td>
+								<a href="{{ url_for('users.public', user_id=member.id) }}"
+									style="font-weight: bold; font-size: 1.1rem;">
+									{{ member.name }}
+								</a>
+								{% if team.captain_id == member.id %}
+								<span class="badge badge-primary ml-2">CAPTAIN</span>
+								{% endif %}
+							</td>
+							<td>{{ member.score }} PTS</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	{% if solves or awards %}
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="mb-4" style="color: var(--ice-blue);">// TACTICAL ANALYSIS //</h3>
+
+		<div class="row">
+			<div class="col-md-6 d-none d-md-block d-lg-block">
+				<div id="keys-pie-graph" class="d-flex align-items-center" style="min-height: 350px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6 d-none d-md-block d-lg-block">
+				<div id="categories-pie-graph" class="d-flex align-items-center" style="min-height: 350px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 d-none d-md-block d-lg-block mt-4">
+				<div id="score-graph" class="w-100 d-flex align-items-center" style="min-height: 400px;">
+					<div class="text-center w-100">
+						<i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	{% if awards %}
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="mb-3" style="color: var(--ice-blue);">// AWARDS //</h3>
+		<div class="row">
+			{% for award in awards %}
+			<div class="col-md-3 col-sm-6 mb-3">
+				<div class="text-center p-3"
+					style="background: var(--ice-solid); border-radius: 6px; border: 1px solid var(--ice-blue);">
+					<i class="award-icon award-{{ award.icon }} fa-2x" style="color: #fbbf24;"></i>
+					<h5 class="mt-2 font-weight-bold">{{ award.name }}</h5>
+					{% if award.category %}<p class="small text-muted mb-0">{{ award.category }}</p>{% endif %}
+					{% if award.description %}<p class="small text-muted mb-0">{{ award.description }}</p>{% endif %}
+					<p class="font-weight-bold text-info mb-0">{{ award.value }}</p>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="tactical-board-container">
+		<div class="hud-corner tl"></div>
+		<div class="hud-corner tr"></div>
+		<div class="hud-corner bl"></div>
+		<div class="hud-corner br"></div>
+
+		<h3 class="mb-3" style="color: var(--ice-blue);">// SOLVES //</h3>
+		{% if solves %}
+		<table class="table">
+			<thead>
+				<tr>
+					<td><b>Challenge</b></td>
+					<td class="d-none d-md-block d-lg-block"><b>Category</b></td>
+					<td><b>Value</b></td>
+					<td><b>Timestamp</b></td>
+				</tr>
+			</thead>
+			<tbody>
+				{% for solve in solves %}
+				<tr>
+					<td>
+						<a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}"
+							style="font-weight: bold;">
+							{{ solve.challenge.name }}
+						</a>
+					</td>
+					<td class="d-none d-md-block d-lg-block">{{ solve.challenge.category }}</td>
+					<td>{{ solve.challenge.value }}</td>
+					<td class="solve-time">
+						<span data-time="{{ solve.date | isoformat }}"
+							style="font-family: 'JetBrains Mono'; color: #004e66;">{{ solve.date }}</span>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		{% else %}
+		<div class="text-center p-5">
+			<h4 class="text-muted" style="font-family: 'JetBrains Mono';">NO SOLVES RECORDED</h4>
+		</div>
+		{% endif %}
+	</div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+	var stats_data = {{ {
+		'type': 'team',
+		'id': team.id,
+		'name': team.name,
+		'account_id': 'me',
+	} | tojson }};
+	var team_captain = {{ (user.id == team.captain_id) | tojson }};
+</script>
+<script defer src="{{ url_for('views.themes', path='js/echarts.bundle.js') }}"></script>
+{% if solves or awards %}
+<script defer src="{{ url_for('views.themes', path='js/graphs.js') }}"></script>
+<script defer src="{{ url_for('views.themes', path='js/pages/stats.js') }}"></script>
+{% endif %}
+{% endblock %}
+
+{% block entrypoint %}
+<script defer src="{{ url_for('views.themes', path='js/pages/teams/private.js') }}"></script>
+{% endblock %}

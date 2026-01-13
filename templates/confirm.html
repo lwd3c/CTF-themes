@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block stylesheets %}
+<link
+	href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+	rel="stylesheet">
+
+<style>
+	:root {
+		/* Palette Băng Giá */
+		--ice-cyan: #00eaff;
+		--ice-blue: #0096c7;
+		--ice-dark: #002838;
+		--ice-glass: rgba(200, 240, 255, 0.35);
+		--ice-solid: rgba(255, 255, 255, 0.9);
+	}
+
+	/* === 1. JUMBOTRON === */
+	.jumbotron {
+		background: transparent !important;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.jumbotron h1 {
+		font-family: 'Orbitron', sans-serif;
+		font-weight: 900;
+		color: #fff;
+		text-transform: uppercase;
+		letter-spacing: 4px;
+		text-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	/* === 2. HUD CONTAINER === */
+	.tactical-board-container {
+		padding: 40px 30px;
+		background: var(--ice-glass);
+		backdrop-filter: blur(15px);
+		-webkit-backdrop-filter: blur(15px);
+		border: 1px solid rgba(255, 255, 255, 0.7);
+		border-radius: 8px;
+		box-shadow: 0 20px 50px rgba(0, 150, 199, 0.3);
+		position: relative;
+		margin-top: 20px;
+		text-align: center;
+	}
+
+	.hud-corner {
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		background: transparent !important;
+		border-color: var(--ice-cyan) !important;
+		border-style: solid !important;
+		filter: drop-shadow(0 0 5px var(--ice-cyan));
+		pointer-events: none;
+		z-index: 20;
+	}
+
+	.hud-corner::before,
+	.hud-corner::after {
+		display: none !important;
+	}
+
+	.tl {
+		top: 0;
+		left: 0;
+		border-width: 3px 0 0 3px;
+	}
+
+	.tr {
+		top: 0;
+		right: 0;
+		border-width: 3px 3px 0 0;
+	}
+
+	.bl {
+		bottom: 0;
+		left: 0;
+		border-width: 0 0 3px 3px;
+	}
+
+	.br {
+		bottom: 0;
+		right: 0;
+		border-width: 0 3px 3px 0;
+	}
+
+	/* === 3. CONTENT STYLING === */
+	.status-icon {
+		font-size: 4rem;
+		color: var(--ice-cyan);
+		margin-bottom: 20px;
+		filter: drop-shadow(0 0 15px var(--ice-blue));
+		animation: pulse 2s infinite;
+	}
+
+	@keyframes pulse {
+		0% {
+			opacity: 0.6;
+			transform: scale(0.95);
+		}
+
+		50% {
+			opacity: 1;
+			transform: scale(1.05);
+		}
+
+		100% {
+			opacity: 0.6;
+			transform: scale(0.95);
+		}
+	}
+
+	.system-message {
+		font-family: 'JetBrains Mono', monospace;
+		color: var(--ice-dark);
+		font-weight: 600;
+		font-size: 1rem;
+		line-height: 1.6;
+		margin-bottom: 30px;
+	}
+
+	.highlight {
+		color: #004e66;
+		font-weight: 800;
+		background: rgba(255, 255, 255, 0.5);
+		padding: 2px 5px;
+		border-radius: 4px;
+	}
+
+	/* Buttons */
+	.btn-primary {
+		background-color: var(--ice-blue) !important;
+		border: 1px solid var(--ice-cyan) !important;
+		color: #fff !important;
+		font-family: 'Orbitron';
+		font-weight: bold;
+		box-shadow: 0 4px 0 rgba(0, 40, 56, 0.3);
+		transition: all 0.2s;
+		padding: 12px;
+	}
+
+	.btn-primary:hover {
+		background-color: var(--ice-cyan) !important;
+		color: #002838 !important;
+		transform: translateY(-2px);
+		box-shadow: 0 0 15px var(--ice-cyan);
+	}
+
+	.btn-secondary {
+		background: rgba(255, 255, 255, 0.5) !important;
+		border: 1px solid var(--ice-dark) !important;
+		color: var(--ice-dark) !important;
+		font-family: 'Orbitron';
+		font-weight: bold;
+		box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+		transition: all 0.2s;
+		padding: 12px;
+	}
+
+	.btn-secondary:hover {
+		background: #fff !important;
+		color: #000 !important;
+		transform: translateY(-2px);
+	}
+
+	hr {
+		border-top: 1px solid var(--ice-blue);
+		opacity: 0.5;
+		margin: 30px 0;
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jumbotron">
+	<div class="container">
+		<h1>// CONFIRM //</h1>
+	</div>
+</div>
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-6 offset-md-3">
+
+			<div class="tactical-board-container">
+				<div class="hud-corner tl"></div>
+				<div class="hud-corner tr"></div>
+				<div class="hud-corner bl"></div>
+				<div class="hud-corner br"></div>
+
+				{% include "components/errors.html" %}
+
+				<i class="fas fa-satellite-dish status-icon"></i>
+
+				<div class="system-message">
+					<p>We've sent a confirmation email to your email address.</p>
+					<p>Please click the link in that email to confirm your account.</p>
+					<p>If the email doesn’t arrive, check your spam folder or contact an administrator to manually
+						verify your account.
+					</p>
+				</div>
+
+				<hr>
+
+				{% with form = Forms.auth.ConfirmForm() %}
+				<form method="POST" action="{{ url_for('auth.confirm') }}">
+					<div class="row">
+						<div class="col-md-6 mb-3 mb-md-0">
+							{{ form.submit(class="btn btn-primary w-100", value="RESEND SIGNAL") }}
+						</div>
+						<div class="col-md-6">
+							<a href="{{ url_for('views.settings') }}" class="btn btn-secondary w-100">
+								<i class="fas fa-exchange-alt mr-2"></i> CHANGE EMAIL
+							</a>
+						</div>
+						{{ form.nonce() }}
+					</div>
+				</form>
+				{% endwith %}
+			</div>
+
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}
